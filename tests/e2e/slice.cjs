@@ -172,12 +172,13 @@ function check(name, pass, detail = '') {
   await place(3.5, 64, 8.5, 0, 0); await aimAt(3.5, 65.5, 5.5); await sleep(150);
   await page.keyboard.press('KeyE'); await sleep(250);
   check('9. The sign can be opened again', await panelOpen());
-  // Emulate Chrome refusing to re-lock on a key press (no user activation): the next request does nothing.
-  await page.evaluate(() => { const orig = Element.prototype.requestPointerLock; Element.prototype.requestPointerLock = function () { Element.prototype.requestPointerLock = orig; return Promise.reject(new Error('refused')); }; });
   await page.keyboard.press('Escape'); await sleep(300);
+  // Real Chrome can release a lock taken during the Esc press itself: emulate a late lock release after Esc.
+  await page.evaluate(() => document.dispatchEvent(new Event('pointerlockchange')));
+  await sleep(100);
   check('9. Esc closes ONLY the panel: no pause menu appears', !(await panelOpen()) && !(await menuShown()));
-  if (!(await locked())) {
-    check('9. If the browser will not re-lock on a key press, "Click to continue" is shown', await page.evaluate(() => getComputedStyle(document.getElementById('continue-hint')).display !== 'none'));
+  {
+    check('9. "Click to continue" is shown (and stays, even after a late pointer-lock event)', await page.evaluate(() => getComputedStyle(document.getElementById('continue-hint')).display !== 'none'));
     await page.mouse.click(640, 360); await sleep(400);
   }
   check('9. Playing again (mouse captured, hint and menu hidden)', await locked() && !(await menuShown()) && await page.evaluate(() => getComputedStyle(document.getElementById('continue-hint')).display === 'none'));

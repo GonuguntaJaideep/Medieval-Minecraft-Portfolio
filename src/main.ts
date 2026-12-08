@@ -113,9 +113,10 @@ const panel = new Panel(document.body, {
     if (viaButton) {
       input.requestLock(() => { menu.visible = true; });
     } else {
-      // Esc closes only the panel (no pause menu). Try to re-capture; if the browser refuses, ask for a click.
+      // Esc closes only the panel (no pause menu). Do NOT request the lock here: the Esc key press itself is
+      // still being handled by the browser (it can release a lock taken during that press), and a key press is
+      // not a click anyway. Ask for a click instead.
       setContinueHint(true);
-      input.requestLock();
     }
   },
 });
@@ -152,8 +153,10 @@ document.addEventListener('pointerlockchange', () => {
     menu.started = true;
     menu.visible = false;
     setContinueHint(false);
-  } else if (!panel.isOpen && continueHint.style.display === 'none' && performance.now() - panelEventAt > 1500) {
-    menu.visible = true;
+  } else if (!panel.isOpen && continueHint.style.display === 'none') {
+    // A lock release right after a panel opened/closed is part of that panel flow, not a pause request.
+    if (performance.now() - panelEventAt < 1500) setContinueHint(true);
+    else menu.visible = true;
   }
 });
 window.addEventListener('keydown', (e) => {
