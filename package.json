@@ -14,11 +14,13 @@
     "world": "node tools/world-build.mjs",
     "world:check": "node tools/world-build.mjs --check",
     "house": "node tools/make-test-house.mjs",
+    "palette": "node tools/gen-palette.mjs",
+    "design": "node tools/village-design.mjs",
     "build": "npm run world:check && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/tools/pipeline.test.mjs",
-    "test:e2e": "node tests/e2e/slice.cjs"
+    "test:e2e": "node tests/e2e/village.cjs"
   },
   "dependencies": {
     "three": "^0.184.0"

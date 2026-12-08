@@ -4,8 +4,9 @@ import { Input } from './core/Input';
 import { Metrics } from './core/Metrics';
 import { ChunkManager } from './world/ChunkManager';
 import { ChunkStreamer } from './world/ChunkStreamer';
-import { isCollidable } from './world/BlockRegistry';
-import { IslandGenerator, SPAWN_POINT, SPAWN_YAW, VOID_Y } from './terrain/IslandGenerator';
+import { isCollidable, collisionBoxes, blockDef } from './world/BlockRegistry';
+import { Chunk } from './world/Chunk';
+import { IslandGenerator, ISLANDS, SPAWN_POINT, SPAWN_YAW, VOID_Y } from './terrain/IslandGenerator';
 import { buildAtlasTexture } from './rendering/TextureAtlas';
 import { ChunkRenderer } from './rendering/ChunkRenderer';
 import { DayNightCycle } from './rendering/DayNightCycle';
@@ -15,11 +16,13 @@ import { Interaction } from './player/Interaction';
 import { DebugOverlay } from './ui/DebugOverlay';
 import { Menu } from './ui/Menu';
 import { Panel } from './ui/Panel';
-import { PANELS } from './content/panels';
+import { PANELS, PanelContent } from './content/panels';
+import { buildMapPanel } from './ui/MapView';
+import { destinationById, DESTINATIONS } from './world/destinations';
 import interactions from './world/interactions.json';
 
 /** Chunks streamed around the player (the island is only a few chunks wide). */
-const RENDER_DISTANCE = 5;
+const RENDER_DISTANCE = 7;
 
 const app = document.getElementById('app')!;
 const game = new Game(app);
@@ -106,6 +109,7 @@ const reg = interactions as unknown as Record<string, { title: string; prompt: s
 let panelEventAt = -1e9;
 const panel = new Panel(document.body, {
   onReturnToSpawn: returnToSpawn,
+  onTeleport: (id) => teleportTo(id),
   onClose: (viaButton) => {
     panelEventAt = performance.now();
     // A click is a user gesture, so the pointer can be re-captured straight away.
@@ -139,15 +143,36 @@ interaction.onHover = (id) => {
 };
 let hoverId: string | null = null;
 
-interaction.onActivate = (id) => {
-  const entry = reg[id];
-  const content = entry && PANELS[entry.panel];
-  if (!content) { console.error(`interaction "${id}" has no panel content`); return; }
+/** Show a panel over the paused world (frees the mouse; same flow for signs and the map). */
+function openPanel(content: PanelContent): void {
   panelEventAt = performance.now();
   panel.open(content);
   interaction.clear();
-  input.unlock(); // frees the mouse; the world is paused while the pointer is free
+  input.unlock();
+}
+function contentFor(panelName: string): PanelContent | undefined {
+  if (panelName === 'map') return buildMapPanel({ x: player.position.x, z: player.position.z, yaw: player.yaw });
+  return PANELS[panelName];
+}
+interaction.onActivate = (id) => {
+  const entry = reg[id];
+  const content = entry && contentFor(entry.panel);
+  if (!content) { console.error(`interaction "${id}" has no panel content`); return; }
+  openPanel(content);
 };
+
+/** Travel to a destination of the registry: load the ground there first so the visitor never falls through unloaded chunks. */
+function teleportTo(id: string): boolean {
+  const d = destinationById(id);
+  if (!d) return false;
+  streamer.pregenerate(d.landing[0], d.landing[2], 2);
+  const p = new THREE.Vector3(d.landing[0], d.landing[1], d.landing[2]);
+  while (blockedAt(p) && p.y < 126) p.y += 1;
+  player.respawn(p);
+  player.yaw = d.yaw;
+  player.pitch = d.pitch;
+  return true;
+}
 
 // Start / pause screens. Esc releases pointer lock (browser default) → pause.
 const menu = new Menu(document.body, {
@@ -168,6 +193,7 @@ document.addEventListener('pointerlockchange', () => {
 });
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyH' && input.isLocked) returnToSpawn();
+  if (e.code === 'KeyM' && input.isLocked && !panel.isOpen) openPanel(contentFor('map')!);
 });
 
 let ready = false;
@@ -213,6 +239,20 @@ game.start();
   metrics: () => metrics.snapshot(),
   player,
   interaction,
+  world,
+  teleportTo,
+  collisionBoxes,
+  blockDef,
+  /** QA: a separate, fully generated copy of the whole village (no meshes) for walkability analysis. */
+  buildStaticWorld: () => {
+    const w = new ChunkManager();
+    const gen = new IslandGenerator();
+    const ext = Math.max(...ISLANDS.map((i) => Math.max(Math.abs(i.center[0]), Math.abs(i.center[1])) + i.radius * 1.2));
+    const c = Math.ceil(ext / 16) + 1;
+    for (let cz = -c; cz <= c; cz++) for (let cx = -c; cx <= c; cx++) w.setChunk(gen.generateChunk(cx, cz) as Chunk);
+    return w;
+  },
+  destinations: DESTINATIONS,
   panel,
   streamer,
   menu,

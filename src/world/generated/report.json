@@ -1,46 +1,356 @@
 {
   "note": "timings are from the machine that ran the build; they are not browser or old-hardware numbers",
   "node": "v22.23.5",
-  "conversionMs": 2.9,
-  "totalBuildMs": 3.92,
+  "conversionMs": 8.4,
+  "totalBuildMs": 20.85,
+  "uniqueStructures": 31,
+  "placements": 54,
+  "uniqueVolumes": 33,
+  "placedBlocks": 9204,
+  "hotspotCells": 15,
   "structures": [
     {
-      "id": "test-house",
+      "id": "map-plinth",
+      "schemVersion": 2,
+      "size": [
+        9,
+        7,
+        9
+      ],
+      "paletteEntries": 7,
+      "nonAirBlocks": 149
+    },
+    {
+      "id": "well",
+      "schemVersion": 2,
+      "size": [
+        5,
+        8,
+        5
+      ],
+      "paletteEntries": 9,
+      "nonAirBlocks": 64
+    },
+    {
+      "id": "stall-red",
+      "schemVersion": 2,
+      "size": [
+        7,
+        6,
+        5
+      ],
+      "paletteEntries": 10,
+      "nonAirBlocks": 89
+    },
+    {
+      "id": "stall-blue",
+      "schemVersion": 2,
+      "size": [
+        7,
+        6,
+        5
+      ],
+      "paletteEntries": 10,
+      "nonAirBlocks": 89
+    },
+    {
+      "id": "cart",
+      "schemVersion": 2,
+      "size": [
+        7,
+        5,
+        3
+      ],
+      "paletteEntries": 7,
+      "nonAirBlocks": 26
+    },
+    {
+      "id": "barrel-cluster",
+      "schemVersion": 2,
+      "size": [
+        4,
+        4,
+        3
+      ],
+      "paletteEntries": 5,
+      "nonAirBlocks": 6
+    },
+    {
+      "id": "bench",
+      "schemVersion": 2,
+      "size": [
+        5,
+        3,
+        3
+      ],
+      "paletteEntries": 2,
+      "nonAirBlocks": 3
+    },
+    {
+      "id": "lamp-post",
+      "schemVersion": 2,
+      "size": [
+        3,
+        7,
+        3
+      ],
+      "paletteEntries": 3,
+      "nonAirBlocks": 5
+    },
+    {
+      "id": "welcome-sign",
+      "schemVersion": 2,
+      "size": [
+        3,
+        5,
+        3
+      ],
+      "paletteEntries": 5,
+      "nonAirBlocks": 4
+    },
+    {
+      "id": "home-workshop",
+      "schemVersion": 2,
+      "size": [
+        22,
+        18,
+        13
+      ],
+      "paletteEntries": 24,
+      "nonAirBlocks": 546
+    },
+    {
+      "id": "guild-hall",
+      "schemVersion": 2,
+      "size": [
+        20,
+        23,
+        20
+      ],
+      "paletteEntries": 21,
+      "nonAirBlocks": 1070
+    },
+    {
+      "id": "records-tower",
+      "schemVersion": 2,
+      "size": [
+        14,
+        29,
+        15
+      ],
+      "paletteEntries": 18,
+      "nonAirBlocks": 821
+    },
+    {
+      "id": "raven-post",
+      "schemVersion": 2,
+      "size": [
+        10,
+        21,
+        11
+      ],
+      "paletteEntries": 18,
+      "nonAirBlocks": 248
+    },
+    {
+      "id": "artists-courtyard",
+      "schemVersion": 2,
+      "size": [
+        21,
+        14,
+        22
+      ],
+      "paletteEntries": 30,
+      "nonAirBlocks": 808
+    },
+    {
+      "id": "airship-dock",
+      "schemVersion": 2,
+      "size": [
+        34,
+        21,
+        24
+      ],
+      "paletteEntries": 17,
+      "nonAirBlocks": 958
+    },
+    {
+      "id": "bridge-26",
+      "schemVersion": 2,
+      "size": [
+        26,
+        6,
+        5
+      ],
+      "paletteEntries": 5,
+      "nonAirBlocks": 156
+    },
+    {
+      "id": "exhibit-pavilion-w",
       "schemVersion": 2,
       "size": [
         13,
-        12,
-        15
+        14,
+        12
       ],
-      "paletteEntries": 14,
-      "nonAirBlocks": 506,
-      "rotate": 0,
-      "at": [
-        -6,
-        63,
-        -9
-      ]
+      "paletteEntries": 19,
+      "nonAirBlocks": 503
+    },
+    {
+      "id": "bridge-21",
+      "schemVersion": 2,
+      "size": [
+        21,
+        6,
+        5
+      ],
+      "paletteEntries": 5,
+      "nonAirBlocks": 125
+    },
+    {
+      "id": "exhibit-hall",
+      "schemVersion": 2,
+      "size": [
+        16,
+        19,
+        13
+      ],
+      "paletteEntries": 19,
+      "nonAirBlocks": 511
+    },
+    {
+      "id": "exhibit-pavilion-s",
+      "schemVersion": 2,
+      "size": [
+        13,
+        14,
+        12
+      ],
+      "paletteEntries": 19,
+      "nonAirBlocks": 503
+    },
+    {
+      "id": "bridge-24",
+      "schemVersion": 2,
+      "size": [
+        24,
+        6,
+        5
+      ],
+      "paletteEntries": 5,
+      "nonAirBlocks": 142
+    },
+    {
+      "id": "portrait-wall",
+      "schemVersion": 2,
+      "size": [
+        15,
+        9,
+        9
+      ],
+      "paletteEntries": 11,
+      "nonAirBlocks": 189
+    },
+    {
+      "id": "tree-oak-tall",
+      "schemVersion": 2,
+      "size": [
+        9,
+        13,
+        9
+      ],
+      "paletteEntries": 3,
+      "nonAirBlocks": 118
+    },
+    {
+      "id": "tree-pine",
+      "schemVersion": 2,
+      "size": [
+        9,
+        14,
+        9
+      ],
+      "paletteEntries": 3,
+      "nonAirBlocks": 130
+    },
+    {
+      "id": "tree-oak",
+      "schemVersion": 2,
+      "size": [
+        9,
+        11,
+        9
+      ],
+      "paletteEntries": 3,
+      "nonAirBlocks": 116
+    },
+    {
+      "id": "signpost-shield",
+      "schemVersion": 2,
+      "size": [
+        3,
+        5,
+        3
+      ],
+      "paletteEntries": 5,
+      "nonAirBlocks": 5
+    },
+    {
+      "id": "signpost-anvil",
+      "schemVersion": 2,
+      "size": [
+        3,
+        5,
+        3
+      ],
+      "paletteEntries": 5,
+      "nonAirBlocks": 5
+    },
+    {
+      "id": "signpost-scroll",
+      "schemVersion": 2,
+      "size": [
+        3,
+        5,
+        3
+      ],
+      "paletteEntries": 5,
+      "nonAirBlocks": 5
+    },
+    {
+      "id": "signpost-raven",
+      "schemVersion": 2,
+      "size": [
+        3,
+        5,
+        3
+      ],
+      "paletteEntries": 5,
+      "nonAirBlocks": 5
+    },
+    {
+      "id": "signpost-brush",
+      "schemVersion": 2,
+      "size": [
+        3,
+        5,
+        3
+      ],
+      "paletteEntries": 5,
+      "nonAirBlocks": 5
+    },
+    {
+      "id": "signpost-ship",
+      "schemVersion": 2,
+      "size": [
+        3,
+        5,
+        3
+      ],
+      "paletteEntries": 5,
+      "nonAirBlocks": 5
     }
   ],
-  "volume": {
-    "origin": [
-      -6,
-      63,
-      -9
-    ],
-    "size": [
-      13,
-      12,
-      15
-    ],
-    "cells": 2340,
-    "nonAir": 506
-  },
-  "hotspotCells": 1,
-  "warnings": [
-    "test-house: minecraft:spruce_door: door rendered as a closed full cube",
-    "test-house: minecraft:spruce_stairs: stairs rendered as a full cube (corner/half shapes not supported yet)",
-    "test-house: minecraft:spruce_slab: slab rendered as a full cube"
-  ],
+  "warnings": [],
   "errors": []
 }

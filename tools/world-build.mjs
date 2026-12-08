@@ -1,4 +1,5 @@
 // Offline world builder: structures/*.schem  ->  src/world/generated/{slice.json,hotspots.json,report.json}
+// slice.json = unique rotated volumes (run-length encoded block ids) + where each one is placed.
 //  1. read + validate each .schem (v2/v3)         (schem-convert)
 //  2. map Minecraft block states -> engine ids    (fails loudly on unknown blocks; reports fallbacks)
 //  3. rotate + place per world/layout.json, transform hotspots to world cells
@@ -16,7 +17,7 @@ const rd = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 export function loadPalette() {
   const pal = rd('palette/palette.json');
   const keyToId = new Map(pal.blocks.map((b) => [b.key, b.id]));
-  return { keyToId, axisPairs: pal.axisPairs, maxId: Math.max(...pal.blocks.map((b) => b.id)) };
+  return { keyToId, rot90: pal.rot90, maxId: Math.max(...pal.blocks.map((b) => b.id)), blocks: pal.blocks };
 }
 
 /** 'minecraft:spruce_log[axis=x]' -> { name, props } */
@@ -36,6 +37,13 @@ export function mapPalette(schemPalette, mcMap, keyToId) {
   const ids = [], warnings = [], errors = [];
   for (const state of schemPalette) {
     const { name, props } = parseState(state);
+    // Our own names: "portfolio:<engine key>" maps straight to that engine block (props ignored).
+    if (name.startsWith('portfolio:')) {
+      const k = name.slice('portfolio:'.length);
+      if (!keyToId.has(k)) { errors.push(`unknown engine block "${name}"`); ids.push(0); continue; }
+      ids.push(keyToId.get(k));
+      continue;
+    }
     const rule = mcMap.blocks[name];
     if (rule === undefined) { errors.push(`unknown block "${name}" (state ${state})`); ids.push(0); continue; }
     let key;
@@ -43,18 +51,49 @@ export function mapPalette(schemPalette, mcMap, keyToId) {
     else if (rule.axis) {
       key = rule.axis[props.axis ?? 'y'];
       if (!key) errors.push(`block "${name}" has unsupported axis "${props.axis}"`);
+    } else if (rule.tpl) {
+      // Derived properties for templates: the Minecraft block states are reduced to our shape variants.
+      const t = (v) => v === 'true';
+      const d = {
+        ...props,
+        $door: t(props.open) ? `open_${props.hinge ?? 'left'}` : 'closed',
+        $pane: (t(props.east) || t(props.west)) && !(t(props.north) || t(props.south)) ? 'x' : 'z',
+        $fence: (t(props.east) || t(props.west) ? 'x' : '') + (t(props.north) || t(props.south) ? 'z' : '') || 'post',
+      };
+      key = rule.tpl.replace(/\{([^}]+)\}/g, (_m, k) => d[k] ?? `?${k}`);
     } else {
       key = rule.fallback;
       warnings.push(`${name}: ${rule.warn}`);
     }
-    if (!keyToId.has(key)) { errors.push(`mapping for "${name}" points to unknown engine block "${key}"`); ids.push(0); continue; }
+    if (!keyToId.has(key)) { errors.push(`mapping for "${state}" points to unknown engine block "${key}"`); ids.push(0); continue; }
     ids.push(keyToId.get(key));
   }
   return { ids, warnings, errors };
 }
 
+/** Run-length encode block ids as (id, LEB128 run length) pairs. */
+export function rleEncode(vol) {
+  const out = [];
+  for (let i = 0; i < vol.length;) {
+    let j = i; while (j < vol.length && vol[j] === vol[i]) j++;
+    out.push(vol[i]);
+    for (let n = j - i; ; ) { const byte = n & 0x7f; n >>>= 7; if (n) out.push(byte | 0x80); else { out.push(byte); break; } }
+    i = j;
+  }
+  return Buffer.from(out).toString('base64');
+}
+export function rleDecode(b64, length) {
+  const buf = Buffer.from(b64, 'base64'); const vol = new Uint8Array(length);
+  for (let i = 0, o = 0; i < buf.length;) {
+    const id = buf[i++]; let n = 0, shift = 0, byte;
+    do { byte = buf[i++]; n |= (byte & 0x7f) << shift; shift += 7; } while (byte & 0x80);
+    vol.fill(id, o, o + n); o += n;
+  }
+  return vol;
+}
+
 /** Rotate a W x H x L id volume clockwise (seen from above, +Z = south) in 90 degree steps. */
-export function rotateVolume(vol, w, h, l, steps, axisSwap) {
+export function rotateVolume(vol, w, h, l, steps, rotMap) {
   let cur = { data: vol, w, h, l };
   for (let s = 0; s < steps; s++) {
     const { data, w: cw, l: cl } = cur;
@@ -62,7 +101,7 @@ export function rotateVolume(vol, w, h, l, steps, axisSwap) {
     const out = new Uint8Array(nw * h * nl);
     for (let y = 0; y < h; y++) for (let z = 0; z < cl; z++) for (let x = 0; x < cw; x++) {
       let id = data[x + z * cw + y * cw * cl];
-      if (axisSwap[id] !== undefined) id = axisSwap[id];
+      if (rotMap[id] !== undefined) id = rotMap[id];
       const nx = cl - 1 - z, nz = x;
       out[nx + nz * nw + y * nw * nl] = id;
     }
@@ -79,87 +118,95 @@ export function rotateCell([x, y, z], w, l, steps) {
 
 export function build({ write = true } = {}) {
   const t0 = performance.now();
-  const { keyToId, axisPairs, maxId } = loadPalette();
+  const { keyToId, rot90, maxId, blocks } = loadPalette();
   const mcMap = rd('palette/mc-map.json');
   const layout = rd('world/layout.json');
   const interactions = rd('src/world/interactions.json');
-  const axisSwap = {};
-  for (const [a, b] of Object.entries(axisPairs)) axisSwap[keyToId.get(a)] = keyToId.get(b);
+  const rotMap = {};
+  for (const [a, b] of Object.entries(rot90)) {
+    if (!keyToId.has(a) || !keyToId.has(b)) throw new Error(`rot90 entry ${a} -> ${b} names an unknown block`);
+    rotMap[keyToId.get(a)] = keyToId.get(b);
+  }
 
   const errors = [], warnings = [], structuresReport = [];
-  const placed = [];
+  const volumes = {};            // 'name@rot' -> { size, rle }
+  const placements = [];         // { vol, at }
   const hotspots = {};
+  const occupied = new Map();    // cell -> structure, to report overlaps
+  const schemCache = new Map();
   let convertMs = 0;
+  let totalBlocks = 0;
+  const usageByStructure = {};
 
   for (const pl of layout.placements) {
-    const sPath = path.join(ROOT, 'structures', `${pl.structure}.schem`);
-    const meta = rd(`structures/${pl.structure}.meta.json`);
-    const tc = performance.now();
-    const schem = readSchem(fs.readFileSync(sPath));
-    const { ids, warnings: w, errors: e } = mapPalette(schem.palette, mcMap, keyToId);
-    for (const x of new Set(w)) warnings.push(`${pl.structure}: ${x}`);
-    for (const x of e) errors.push(`${pl.structure}: ${x}`);
-    if (schem.blockEntityCount) warnings.push(`${pl.structure}: ${schem.blockEntityCount} block entities ignored`);
-    if (schem.entityCount) warnings.push(`${pl.structure}: ${schem.entityCount} entities ignored`);
-    const vol = new Uint8Array(schem.cells.length);
-    const usage = {};
-    for (let i = 0; i < vol.length; i++) { vol[i] = ids[schem.cells[i]]; if (vol[i]) usage[vol[i]] = (usage[vol[i]] ?? 0) + 1; }
-    convertMs += performance.now() - tc;
-
     const steps = (((pl.rotate ?? 0) / 90) % 4 + 4) % 4;
     if ((pl.rotate ?? 0) % 90 !== 0) errors.push(`${pl.structure}: rotate must be a multiple of 90`);
-    const rot = rotateVolume(vol, schem.width, schem.height, schem.length, steps, axisSwap);
-    placed.push({ at: pl.at, ...rot });
+    const meta = rd(`structures/${pl.structure}.meta.json`);
+    let c = schemCache.get(pl.structure);
+    if (!c) {
+      const tc = performance.now();
+      const schem = readSchem(fs.readFileSync(path.join(ROOT, 'structures', `${pl.structure}.schem`)));
+      const { ids, warnings: w, errors: e } = mapPalette(schem.palette, mcMap, keyToId);
+      for (const x of new Set(w)) warnings.push(`${pl.structure}: ${x}`);
+      for (const x of e) errors.push(`${pl.structure}: ${x}`);
+      if (schem.blockEntityCount) warnings.push(`${pl.structure}: ${schem.blockEntityCount} block entities ignored`);
+      if (schem.entityCount) warnings.push(`${pl.structure}: ${schem.entityCount} entities ignored`);
+      const vol = new Uint8Array(schem.cells.length);
+      let n = 0;
+      for (let i = 0; i < vol.length; i++) { vol[i] = ids[schem.cells[i]]; if (vol[i]) n++; }
+      convertMs += performance.now() - tc;
+      c = { schem, vol, n };
+      schemCache.set(pl.structure, c);
+      structuresReport.push({ id: pl.structure, schemVersion: schem.version, size: [schem.width, schem.height, schem.length], paletteEntries: schem.palette.length, nonAirBlocks: n });
+      usageByStructure[pl.structure] = n;
+    }
+    const { schem, vol } = c;
+    const vkey = `${pl.structure}@${steps * 90}`;
+    const rot = rotateVolume(vol, schem.width, schem.height, schem.length, steps, rotMap);
+    if (!volumes[vkey]) volumes[vkey] = { size: [rot.w, rot.h, rot.l], rle: rleEncode(rot.data) };
+    placements.push({ vol: vkey, at: pl.at, id: pl.structure });
+    totalBlocks += c.n;
+    if (pl.at[1] < 0 || pl.at[1] + rot.h > 127) errors.push(`${pl.structure} at ${pl.at}: leaves the world height range y 0-127`);
+    for (let y = 0; y < rot.h; y++) for (let z = 0; z < rot.l; z++) for (let x = 0; x < rot.w; x++) {
+      const id = rot.data[x + z * rot.w + y * rot.w * rot.l];
+      if (!id) continue;
+      const k = `${pl.at[0] + x},${pl.at[1] + y},${pl.at[2] + z}`;
+      if (occupied.has(k) && occupied.get(k) !== pl.structure && !pl.allowOverlap) warnings.push(`overlap at ${k}: ${occupied.get(k)} / ${pl.structure}`);
+      occupied.set(k, pl.structure);
+    }
 
     for (const hs of meta.hotspots ?? []) {
-      if (!interactions[hs.id]) errors.push(`${pl.structure}: hotspot id "${hs.id}" is not registered in src/world/interactions.json`);
-      for (const c of hs.cells) {
-        const [rx, ry, rz] = rotateCell(c, schem.width, schem.length, steps);
+      const regId = pl.hotspotPrefix ? hs.id.replace('@', pl.hotspotPrefix) : hs.id;
+      if (!interactions[regId]) errors.push(`${pl.structure}: hotspot id "${regId}" is not registered in src/world/interactions.json`);
+      for (const cell of hs.cells) {
+        const [rx, ry, rz] = rotateCell(cell, schem.width, schem.length, steps);
         const wc = [pl.at[0] + rx, pl.at[1] + ry, pl.at[2] + rz];
         const k = wc.join(',');
-        if (hotspots[k] && hotspots[k] !== hs.id) errors.push(`hotspot cell ${k} used by two ids`);
-        hotspots[k] = hs.id;
-        const cellId = rot.data[rx + rz * rot.w + ry * rot.w * rot.l];
-        if (cellId === 0) errors.push(`${pl.structure}: hotspot "${hs.id}" at local ${c} is an air cell`);
+        if (hotspots[k] && hotspots[k] !== regId) errors.push(`hotspot cell ${k} used by two ids`);
+        hotspots[k] = regId;
+        if (rot.data[rx + rz * rot.w + ry * rot.w * rot.l] === 0) errors.push(`${pl.structure}: hotspot "${regId}" at local ${cell} is an air cell`);
       }
     }
-    structuresReport.push({
-      id: pl.structure, schemVersion: schem.version, size: [schem.width, schem.height, schem.length],
-      paletteEntries: schem.palette.length, nonAirBlocks: vol.reduce((n, v) => n + (v ? 1 : 0), 0),
-      rotate: pl.rotate ?? 0, at: pl.at,
-    });
   }
-
-  // Combined bounding box
-  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-  for (const p of placed) {
-    const lo = p.at, hi = [p.at[0] + p.w - 1, p.at[1] + p.h - 1, p.at[2] + p.l - 1];
-    for (let i = 0; i < 3; i++) { min[i] = Math.min(min[i], lo[i]); max[i] = Math.max(max[i], hi[i]); }
-  }
-  if (min[1] < 0 || max[1] > 127) errors.push(`structures leave the world height range y 0-127 (${min[1]}..${max[1]})`);
-  const size = [max[0] - min[0] + 1, max[1] - min[1] + 1, max[2] - min[2] + 1];
-  const vol = new Uint8Array(size[0] * size[1] * size[2]);
-  for (const p of placed) {
-    for (let y = 0; y < p.h; y++) for (let z = 0; z < p.l; z++) for (let x = 0; x < p.w; x++) {
-      const id = p.data[x + z * p.w + y * p.w * p.l];
-      if (!id) continue; // air never overwrites
-      const wx = p.at[0] + x - min[0], wy = p.at[1] + y - min[1], wz = p.at[2] + z - min[2];
-      const i = wx + wz * size[0] + wy * size[0] * size[2];
-      if (vol[i] && vol[i] !== id) warnings.push(`overlap at ${wx + min[0]},${wy + min[1]},${wz + min[2]}`);
-      vol[i] = id;
-    }
+  for (const id of Object.keys(interactions)) {
+    if (id.startsWith('_')) continue;
+    if (!Object.values(hotspots).includes(id)) warnings.push(`registered interaction "${id}" has no hotspot cell in the world`);
   }
   if (maxId > 255) errors.push('more than 255 block ids');
+  void blocks;
 
-  const slice = { origin: min, size, data: Buffer.from(vol).toString('base64') };
+  const slice = { volumes, placements: placements.map(({ vol, at }) => ({ vol, at })) };
   const report = {
     note: 'timings are from the machine that ran the build; they are not browser or old-hardware numbers',
     node: process.version,
     conversionMs: Number(convertMs.toFixed(2)),
     totalBuildMs: Number((performance.now() - t0).toFixed(2)),
-    structures: structuresReport,
-    volume: { origin: min, size, cells: vol.length, nonAir: vol.reduce((n, v) => n + (v ? 1 : 0), 0) },
+    uniqueStructures: structuresReport.length,
+    placements: placements.length,
+    uniqueVolumes: Object.keys(volumes).length,
+    placedBlocks: totalBlocks,
     hotspotCells: Object.keys(hotspots).length,
+    structures: structuresReport,
     warnings, errors,
   };
   if (errors.length) {
@@ -173,8 +220,8 @@ export function build({ write = true } = {}) {
     fs.writeFileSync(path.join(dir, 'slice.json'), JSON.stringify(slice));
     fs.writeFileSync(path.join(dir, 'hotspots.json'), JSON.stringify(hotspots, null, 1));
     fs.writeFileSync(path.join(dir, 'report.json'), JSON.stringify(report, null, 2));
-    console.log(`world-build ok: ${report.volume.nonAir} blocks, conversion ${report.conversionMs} ms, ${warnings.length} warning(s)`);
-    for (const w of warnings) console.log('  warn: ' + w);
+    console.log(`world-build ok: ${placements.length} placements of ${structuresReport.length} structures, ${totalBlocks} blocks, conversion ${report.conversionMs} ms, ${warnings.length} warning(s)`);
+    for (const w of warnings.slice(0, 20)) console.log('  warn: ' + w);
   }
   return { slice, hotspots, report, ok: true };
 }

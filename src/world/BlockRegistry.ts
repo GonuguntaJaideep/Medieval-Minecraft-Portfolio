@@ -6,6 +6,7 @@ export enum Block {
   Grass = 1,
   Dirt = 2,
   Stone = 3,
+  Road = 16,
 }
 
 /** Atlas tile slots (painted by src/rendering/TextureAtlas.ts). Keep in sync with painters. */
@@ -24,6 +25,10 @@ export const Tile = {
   sign: 11,
   door: 12,
   roof: 13,
+  leaves: 14, road: 15, stone_brick: 16, hay_side: 17, hay_top: 18, barrel_side: 19, barrel_top: 20, crate: 21,
+  wool_red: 22, wool_white: 23, wool_blue: 24, water: 25, flowers: 26, lantern: 27, anvil: 28, map: 29, wheel: 30,
+  painting_a: 31, painting_b: 32, arrow_l: 33, arrow_r: 34,
+  icon_anvil: 35, icon_scroll: 36, icon_raven: 37, icon_brush: 38, icon_ship: 39, icon_shield: 40,
 } as const;
 type TileName = keyof typeof Tile;
 
@@ -41,6 +46,14 @@ export interface BlockDef {
   collidable: boolean;
   /** Non-cube render model (supported by the mesher; unused by the current blocks). */
   model?: 'torch' | 'wire' | 'switch' | 'stand';
+  /** Box model in block units [x0,y0,z0,x1,y1,z1] (stairs, slabs, doors, panes, props). Absent = full cube. */
+  boxes?: Array<[number, number, number, number, number, number]>;
+  /** Fully hides the faces of neighbours (a full, non-transparent cube). */
+  opaque: boolean;
+  /** Block light emitted (0-15). */
+  emit: number;
+  /** Height of the collision shape of this block (fences are 1.5 so they cannot be jumped). */
+  collideHeight: number;
 }
 
 type TileSpec = TileName | { top?: TileName; bottom?: TileName; side: TileName } | TileName[];
@@ -65,10 +78,13 @@ function resolveTiles(spec: TileSpec | undefined): BlockDef['tiles'] {
 const BLOCKS: BlockDef[] = [];
 for (const b of palette.blocks as Array<{
   id: number; key: string; name: string; solid: boolean; transparent: boolean; tiles?: TileSpec;
+  boxes?: number[][]; emit?: number; collideHeight?: number;
 }>) {
+  const boxes = b.boxes?.map((q) => q.map((v) => v / 16) as [number, number, number, number, number, number]);
   BLOCKS[b.id] = {
     id: b.id, key: b.key, name: b.name, solid: b.solid, transparent: b.transparent,
     tiles: resolveTiles(b.tiles), collidable: b.solid,
+    boxes, opaque: b.solid && !b.transparent && !boxes, emit: b.emit ?? 0, collideHeight: b.collideHeight ?? 1,
   };
 }
 
@@ -78,8 +94,28 @@ export function blockDef(id: number): BlockDef {
 
 /** Opaque blocks fully occlude any face they touch. */
 export function isOpaque(id: number): boolean {
+  return blockDef(id).opaque;
+}
+
+/** Block light emission level (0 = none). */
+export function lightEmission(id: number): number {
+  return blockDef(id).emit;
+}
+
+/** Collision boxes of a block in block units (full cube when it has no box model). */
+const COLLIDE_CACHE = new Map<number, ReadonlyArray<readonly [number, number, number, number, number, number]>>();
+const FULL: Array<[number, number, number, number, number, number]> = [[0, 0, 0, 1, 1, 1]];
+export function collisionBoxes(id: number): ReadonlyArray<readonly [number, number, number, number, number, number]> {
   const d = blockDef(id);
-  return d.solid && !d.transparent;
+  if (!d.boxes) return FULL;
+  if (d.collideHeight === 1) return d.boxes;
+  let c = COLLIDE_CACHE.get(id);
+  if (!c) {
+    // fences: every part is stretched to the full collision height so they cannot be jumped over
+    c = d.boxes.map((b) => [b[0], 0, b[2], b[3], d.collideHeight, b[5]] as const);
+    COLLIDE_CACHE.set(id, c);
+  }
+  return c;
 }
 
 export function isSolid(id: number): boolean {

@@ -4,6 +4,8 @@ export interface PanelCallbacks {
   /** Called after the panel closes. `viaButton` = closed with a click (a user gesture, so pointer lock can be re-requested). */
   onClose: (viaButton: boolean) => void;
   onReturnToSpawn: () => void;
+  /** A `data-dest` button inside the panel body was clicked (map panel): the panel closes first. */
+  onTeleport?: (destinationId: string) => void;
 }
 
 /**
@@ -41,6 +43,13 @@ export class Panel {
     this.bodyEl = this.root.querySelector('#panel-body')!;
     this.closeBtn = this.root.querySelector('#panel-close')!;
     this.closeBtn.addEventListener('click', () => this.close(true));
+    this.bodyEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-dest]');
+      if (!btn || !this.openFlag) return;
+      const id = btn.dataset.dest!;
+      this.close(true);
+      this.callbacks.onTeleport?.(id);
+    });
     this.root.querySelector('#panel-spawn')!.addEventListener('click', () => {
       this.close(true, true);
     });
@@ -61,6 +70,7 @@ export class Panel {
   open(content: PanelContent): void {
     this.titleEl.textContent = content.title;
     this.bodyEl.innerHTML = content.html;
+    content.onOpen?.(this.bodyEl);
     this.previousFocus = document.activeElement;
     this.root.style.display = 'flex';
     this.openFlag = true;

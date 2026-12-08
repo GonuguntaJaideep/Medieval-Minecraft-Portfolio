@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { ChunkManager } from '../world/ChunkManager';
-import { isCollidable } from '../world/BlockRegistry';
+import { isCollidable, collisionBoxes } from '../world/BlockRegistry';
 import { Input } from '../core/Input';
 
 const WIDTH = 0.6;       // AABB footprint (x/z)
@@ -18,6 +18,8 @@ const FLY_SPRINT_SPEED = 16;
 const FLY_VERTICAL_SPEED = 7.5;
 const FLY_ACCEL = 8;
 const DOUBLE_TAP_S = 0.3;
+/** Walking up onto a ledge this high (stairs, slabs) needs no jump, like Minecraft. */
+const STEP_HEIGHT = 0.6;
 
 /**
  * First-person player: yaw/pitch mouse look, WASD movement relative to yaw,
@@ -137,74 +139,96 @@ export class Player {
     }
 
     // --- Move with collision, one axis at a time ---
+    const wasOnGround = this.onGround;
     this.onGround = false;
-    this.moveAxis(0, this.velocity.x * dt);
+    this.moveHorizontal(0, this.velocity.x * dt, wasOnGround);
     this.moveAxis(1, this.velocity.y * dt);
-    this.moveAxis(2, this.velocity.z * dt);
+    this.moveHorizontal(2, this.velocity.z * dt, wasOnGround);
     // Flying down onto the ground ends flight (no fall damage exists in this game).
     if (this.flying && this.onGround) this.flying = false;
   }
 
-  /**
-   * Move along one axis and resolve overlap against solid blocks.
-   * After moving, every block cell the AABB overlaps is checked; on hit the
-   * position is clamped flush to the block face and that velocity axis zeroed.
-   */
-  private moveAxis(axis: 0 | 1 | 2, amount: number): void {
+  /** Horizontal move that climbs ledges up to STEP_HEIGHT (stairs, slabs) when walking on the ground. */
+  private moveHorizontal(axis: 0 | 2, amount: number, wasOnGround: boolean): void {
     if (amount === 0) return;
     const p = this.position;
-    const coord = axis === 0 ? 'x' : axis === 1 ? 'y' : 'z';
-    p[coord] += amount;
+    const coord = axis === 0 ? 'x' : 'z';
+    const startC = p[coord];
+    const startY = p.y;
+    const vel = axis === 0 ? this.velocity.x : this.velocity.z;
+    const blocked = this.moveAxis(axis, amount);
+    if (!blocked || !wasOnGround || this.flying || this.velocity.y > 0.5) return;
+    const firstDist = Math.abs(p[coord] - startC);
+    // Try again from STEP_HEIGHT higher.
+    const afterC = p[coord];
+    p[coord] = startC;
+    p.y = startY + STEP_HEIGHT;
+    if (this.overlapsSolid()) { p[coord] = afterC; p.y = startY; return; }
+    this.moveAxis(axis, amount);
+    if (Math.abs(p[coord] - startC) <= firstDist + 1e-4) { p[coord] = afterC; p.y = startY; return; }
+    // Settle back down onto the ledge.
+    this.moveAxis(1, -STEP_HEIGHT - 0.01);
+    if (axis === 0) this.velocity.x = vel; else this.velocity.z = vel;
+    this.velocity.y = 0;
+    this.onGround = true;
+  }
 
+  private overlapsSolid(): boolean {
+    return this.scan(null, 0, 0) !== null;
+  }
+
+  /**
+   * Find the most restrictive collision plane when moving along `axis` by `amount` (amount 0 = pure overlap test).
+   * Returns null when nothing overlaps, else the corrected coordinate (and whether it was a landing).
+   */
+  private scan(axis: 0 | 1 | 2 | null, amount: number, _unused: number): { value: number; landed: boolean } | null {
+    void _unused;
+    const p = this.position;
     const half = WIDTH / 2;
-    const minX = Math.floor(p.x - half);
-    const maxX = Math.floor(p.x + half - 1e-7);
-    const minY = Math.floor(p.y);
-    const maxY = Math.floor(p.y + HEIGHT - 1e-7);
-    const minZ = Math.floor(p.z - half);
-    const maxZ = Math.floor(p.z + half - 1e-7);
-
-    // Scan every overlapped cell and clamp against the MOST restrictive one
-    // (clamping to the first found can pick the wrong plane when several
-    // cells overlap, e.g. moving up beside a step).
-    let hit = false;
-    let landed = false;
-    let resolved = axis === 0 ? p.x : axis === 1 ? p.y : p.z;
-
-    for (let by = minY; by <= maxY; by++) {
-      for (let bz = minZ; bz <= maxZ; bz++) {
-        for (let bx = minX; bx <= maxX; bx++) {
+    const E = 1e-7;
+    const x0 = p.x - half, x1 = p.x + half, y0 = p.y, y1 = p.y + HEIGHT, z0 = p.z - half, z1 = p.z + half;
+    let found = false, landed = false;
+    let value = axis === 0 ? p.x : axis === 1 ? p.y : axis === 2 ? p.z : 0;
+    for (let by = Math.floor(y0) - 1; by <= Math.floor(y1 - E); by++) {
+      for (let bz = Math.floor(z0); bz <= Math.floor(z1 - E); bz++) {
+        for (let bx = Math.floor(x0); bx <= Math.floor(x1 - E); bx++) {
           const id = this.world.getBlock(bx, by, bz);
           if (!isCollidable(id)) continue;
-          hit = true;
-
-          let candidate: number;
-          if (axis === 0) {
-            candidate = amount > 0 ? bx - half - 1e-6 : bx + 1 + half + 1e-6;
-          } else if (axis === 1) {
-            if (amount > 0) {
-              candidate = by - HEIGHT - 1e-6;
-            } else {
-              candidate = by + 1;
-              landed = true;
-            }
-          } else {
-            candidate = amount > 0 ? bz - half - 1e-6 : bz + 1 + half + 1e-6;
+          for (const b of collisionBoxes(id)) {
+            const ax0 = bx + b[0], ax1 = bx + b[3], ay0 = by + b[1], ay1 = by + b[4], az0 = bz + b[2], az1 = bz + b[5];
+            if (x1 <= ax0 + E || x0 >= ax1 - E || y1 <= ay0 + E || y0 >= ay1 - E || z1 <= az0 + E || z0 >= az1 - E) continue;
+            found = true;
+            if (axis === null) return { value: 0, landed: false };
+            let candidate: number;
+            if (axis === 0) candidate = amount > 0 ? ax0 - half - 1e-6 : ax1 + half + 1e-6;
+            else if (axis === 1) {
+              if (amount > 0) candidate = ay0 - HEIGHT - 1e-6;
+              else { candidate = ay1; landed = true; }
+            } else candidate = amount > 0 ? az0 - half - 1e-6 : az1 + half + 1e-6;
+            value = amount > 0 ? Math.min(value, candidate) : Math.max(value, candidate);
           }
-          resolved = amount > 0 ? Math.min(resolved, candidate) : Math.max(resolved, candidate);
         }
       }
     }
+    return found ? { value, landed } : null;
+  }
 
-    if (hit) {
-      p[coord] = resolved;
-      if (axis === 0) this.velocity.x = 0;
-      else if (axis === 2) this.velocity.z = 0;
-      else {
-        this.velocity.y = 0;
-        if (landed) this.onGround = true;
-      }
+  /** Move along one axis and clamp flush against the most restrictive box. Returns true if something blocked it. */
+  private moveAxis(axis: 0 | 1 | 2, amount: number): boolean {
+    if (amount === 0) return false;
+    const p = this.position;
+    const coord = axis === 0 ? 'x' : axis === 1 ? 'y' : 'z';
+    p[coord] += amount;
+    const r = this.scan(axis, amount, 0);
+    if (!r) return false;
+    p[coord] = r.value;
+    if (axis === 0) this.velocity.x = 0;
+    else if (axis === 2) this.velocity.z = 0;
+    else {
+      this.velocity.y = 0;
+      if (r.landed) this.onGround = true;
     }
+    return true;
   }
 
   /** Would a block placed at this cell intersect the player's AABB? */

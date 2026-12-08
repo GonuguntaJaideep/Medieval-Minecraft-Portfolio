@@ -109,10 +109,10 @@ export class ChunkStreamer {
   }
 
   /** Synchronously generate everything around (px,pz) — used once at spawn. */
-  pregenerate(px: number, pz: number): void {
+  pregenerate(px: number, pz: number, radius?: number): void {
     const pcx = Math.floor(px / CHUNK_SIZE);
     const pcz = Math.floor(pz / CHUNK_SIZE);
-    const r = this.renderDistance;
+    const r = radius ?? this.renderDistance;
     for (let dz = -r; dz <= r; dz++) {
       for (let dx = -r; dx <= r; dx++) {
         if (dx * dx + dz * dz > r * r) continue;
