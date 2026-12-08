@@ -264,6 +264,11 @@
    "rotate": 0
   },
   {
+   "structure": "sun-moon-shrine",
+   "at": [-11, 63, 18],
+   "rotate": 0
+  },
+  {
    "structure": "welcome-sign",
    "at": [2, 63, 27],
    "rotate": 0

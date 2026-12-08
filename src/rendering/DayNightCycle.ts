@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import { CHUNK_SIZE } from '../world/Chunk';
-import { ChunkUniforms } from './ChunkMaterial';
+import { ChunkUniforms, GlowUniform } from './ChunkMaterial';
 
 const DAY_LENGTH_S = 300; // full day-night cycle in seconds
 
 const DAY_SKY = new THREE.Color(0x87ceeb);
 const NIGHT_SKY = new THREE.Color(0x070b22);
 const DUSK_SKY = new THREE.Color(0xe8804a);
+const WARM = new THREE.Color(1.0, 0.97, 0.9);
+const DUSK_LIGHT = new THREE.Color(1.0, 0.74, 0.55);
 const RAIN_SKY = new THREE.Color(0x55606b);
 /** Nether/End have no day/night cycle — fixed haze/void colors instead. */
 const NETHER_SKY = new THREE.Color(0x2a0d09);
@@ -34,6 +36,15 @@ export class DayNightCycle {
   private readonly skyColor = new THREE.Color();
   /** Chunk shader uniforms kept in sync (dayFactor + fog). */
   chunkUniforms: ChunkUniforms | null = null;
+  glow: GlowUniform | null = null;
+  /** Clock times of the two themes: 0.40 = bright late morning, 1.0 (= 0) = midnight. */
+  static readonly DAY_TIME = 0.4;
+  static readonly NIGHT_TIME = 1.0;
+  /** Seconds the sun or moon takes to travel to the other theme. */
+  static readonly TRANSITION_S = 3.2;
+  private themeTarget: number | null = null;
+  theme: 'day' | 'night' = 'day';
+  private readonly tint = new THREE.Color();
 
   constructor(scene: THREE.Scene, sun: THREE.DirectionalLight, ambient: THREE.AmbientLight) {
     this.scene = scene;
@@ -43,13 +54,30 @@ export class DayNightCycle {
     scene.fog = this.fog;
   }
 
+  /**
+   * Switch look. The sun (or moon) travels forward along its normal path to the new time, so the change is the
+   * existing sky and lighting moving, not a separate effect. `instant` snaps (reduced motion, or the first frame).
+   */
+  setTheme(theme: 'day' | 'night', instant = false): void {
+    this.theme = theme;
+    const target = theme === 'day' ? DayNightCycle.DAY_TIME : DayNightCycle.NIGHT_TIME;
+    if (instant) { this.time = target % 1; this.themeTarget = null; } else this.themeTarget = target % 1;
+  }
+
+  get transitioning(): boolean { return this.themeTarget !== null; }
+
   update(
     dt: number,
     playerPos: THREE.Vector3,
     renderDistanceChunks: number,
     dimension: 'overworld' | 'nether' | 'end' = 'overworld',
   ): void {
-    if (!this.paused) {
+    if (this.themeTarget !== null) {
+      // Always move forward (sunrise -> noon -> sunset -> night), at a speed that covers the longest trip in TRANSITION_S.
+      const dist = (((this.themeTarget - this.time) % 1) + 1) % 1;
+      const step = (dt * 0.65) / DayNightCycle.TRANSITION_S;
+      if (dist <= step || dist < 1e-4) { this.time = this.themeTarget; this.themeTarget = null; } else this.time = (this.time + step) % 1;
+    } else if (!this.paused) {
       this.time = (this.time + dt / DAY_LENGTH_S) % 1;
     }
 
@@ -110,7 +138,12 @@ export class DayNightCycle {
 
     // Drive the chunk shader: skylight follows the sun, fog matches the sky.
     if (this.chunkUniforms) {
-      this.chunkUniforms.dayFactor.value = 0.06 + 0.94 * daylight;
+      // Night keeps a readable moonlit floor (0.36) so shapes stay visible, while lanterns stay at full strength.
+      this.chunkUniforms.dayFactor.value = 0.36 + 0.64 * daylight;
+      // Sun light is warm white; at dusk it turns orange; at night it is blue moonlight.
+      this.tint.setRGB(0.62, 0.74, 1.0).lerp(WARM, daylight).lerp(DUSK_LIGHT, duskiness * 0.6);
+      this.chunkUniforms.skyTint.value.copy(this.tint);
+      if (this.glow) this.glow.windowGlow.value = THREE.MathUtils.clamp((0.6 - daylight) / 0.45, 0, 1);
       this.chunkUniforms.fogColor.value.copy(this.skyColor);
       this.chunkUniforms.fogNear.value = this.fog.near;
       this.chunkUniforms.fogFar.value = this.fog.far;

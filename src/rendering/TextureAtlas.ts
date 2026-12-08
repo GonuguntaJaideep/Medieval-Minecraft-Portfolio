@@ -231,6 +231,23 @@ const PAINTERS: Record<number, TilePainter> = {
     '................', '...SSSSSSSSSS...', '...SBBBBSRRRS...', '...SBBBBSRRRS...', '...SBBBBSRRRS...', '...SSSSSSSSSS...', '...SRRRSBBBBS...',
     '...SRRRSBBBBS...', '....SRRSBBBS....', '....SRRSBBBS....', '.....SSSSSS.....', '......SSSS......', '.......SS.......', '................',
     '................', '................']),
+  // Sun stone: warm gold with a bright disc and short rays. Moon stone: deep blue with a silver crescent and a few stars.
+  [Tile.sun]: (x, y, rng) => {
+    const d = Math.hypot(x - 7.5, y - 7.5);
+    const a = Math.atan2(y - 7.5, x - 7.5);
+    const ray = d > 4.2 && d < 7.2 && Math.cos(a * 8) > 0.55;
+    if (d < 4.2) return [255, 236, 130, 255];
+    if (ray) return [255, 214, 90, 255];
+    return noisy(214, 150, 52, 8)(x, y, rng);
+  },
+  [Tile.moon]: (x, y, rng) => {
+    const inDisc = Math.hypot(x - 7.5, y - 7.5) < 5.2;
+    const cut = Math.hypot(x - 10, y - 6) < 4.4;
+    if (inDisc && !cut) return [222, 228, 242, 255];
+    const star = (x * 7 + y * 13) % 29 === 0;
+    if (star) return [240, 240, 255, 255];
+    return noisy(34, 48, 104, 8)(x, y, rng);
+  },
 };
 
 /** Arrow on a wooden board: pointing left when `left` is true. */

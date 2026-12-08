@@ -111,7 +111,9 @@
   {"key":"hsign_ship_x","name":"Hanging sign: ship (x)","solid":true,"transparent":false,"boxes":[[1,2,7,15,14,9]],"tiles":["planks","planks","planks","planks","icon_ship","icon_ship"],"id":107},
   {"key":"hsign_ship_z","name":"Hanging sign: ship (z)","solid":true,"transparent":false,"boxes":[[7,2,1,9,14,15]],"tiles":["icon_ship","icon_ship","planks","planks","planks","planks"],"id":108},
   {"key":"hsign_shield_x","name":"Hanging sign: shield (x)","solid":true,"transparent":false,"boxes":[[1,2,7,15,14,9]],"tiles":["planks","planks","planks","planks","icon_shield","icon_shield"],"id":109},
-  {"key":"hsign_shield_z","name":"Hanging sign: shield (z)","solid":true,"transparent":false,"boxes":[[7,2,1,9,14,15]],"tiles":["icon_shield","icon_shield","planks","planks","planks","planks"],"id":110}
+  {"key":"hsign_shield_z","name":"Hanging sign: shield (z)","solid":true,"transparent":false,"boxes":[[7,2,1,9,14,15]],"tiles":["icon_shield","icon_shield","planks","planks","planks","planks"],"id":110},
+  {"key":"shrine_sun","name":"Sun stone","solid":true,"transparent":false,"tiles":["sun","sun","sun","sun","sun","sun"],"emit":13,"id":111},
+  {"key":"shrine_moon","name":"Moon stone","solid":true,"transparent":false,"tiles":["moon","moon","moon","moon","moon","moon"],"emit":13,"id":112}
  ],
  "_rotation": "rot90 maps a block to the block it becomes after a clockwise (seen from above) quarter turn: log axes swap, facings turn, x/z variants swap.",
  "rot90": {

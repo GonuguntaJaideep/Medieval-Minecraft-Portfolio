@@ -21,6 +21,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/tools/pipeline.test.mjs tests/tools/content.test.mjs",
     "test:e2e": "node tests/e2e/village.cjs",
+    "test:polish": "node tests/e2e/polish.cjs",
+    "perf": "node tests/perf/measure.cjs",
     "content:check": "node tools/check-content.mjs",
     "test:e2e:content": "node tests/e2e/content.cjs"
   },

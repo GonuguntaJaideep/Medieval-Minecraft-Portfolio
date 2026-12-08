@@ -11,6 +11,9 @@ import { buildAtlasTexture } from './rendering/TextureAtlas';
 import { ChunkRenderer } from './rendering/ChunkRenderer';
 import { DayNightCycle } from './rendering/DayNightCycle';
 import { Sky } from './rendering/Sky';
+import { Ambience } from './core/Ambience';
+import { QUALITY } from './core/Quality';
+import { Labels } from './ui/Labels';
 import { Player } from './player/Player';
 import { Interaction } from './player/Interaction';
 import { DebugOverlay } from './ui/DebugOverlay';
@@ -24,15 +27,16 @@ import { buildMapPanel } from './ui/MapView';
 import { destinationById, DESTINATIONS } from './world/destinations';
 import interactions from './world/interactions.json';
 
-/** Chunks streamed around the player (the island is only a few chunks wide). */
-const RENDER_DISTANCE = 7;
-
 const app = document.getElementById('app')!;
 const game = new Game(app);
 const input = new Input(game.renderer.domElement);
 // The start/pause overlay owns clicks while it is shown; only its buttons capture the mouse.
 input.lockEnabled = false;
 const metrics = new Metrics(game.renderer);
+// Settings (kept in this browser) come first: the quality level decides how the sky and the world are built.
+const settings = new Settings();
+const quality = () => QUALITY[settings.data.quality];
+game.setMaxPixelRatio(quality().maxPixelRatio);
 
 // Lights + sky. The day/night cycle is frozen at a fixed morning time.
 const sun = new THREE.DirectionalLight(0xffffff, 1.8);
@@ -41,16 +45,18 @@ game.scene.add(sun.target);
 const ambient = new THREE.AmbientLight(0xffffff, 0.6);
 game.scene.add(ambient);
 const dayNight = new DayNightCycle(game.scene, sun, ambient);
-dayNight.time = 0.4;
 dayNight.paused = true;
-const sky = new Sky(game.scene);
+dayNight.setTheme(settings.data.theme, true);
+const sky = new Sky(game.scene, quality());
+const ambience = new Ambience();
 
 // World = deterministic island + pre-converted structures, stored as ordinary chunks.
 const world = new ChunkManager();
 const atlas = buildAtlasTexture();
 const chunkRenderer = new ChunkRenderer(game.scene, world, atlas);
 dayNight.chunkUniforms = chunkRenderer.uniforms;
-const streamer = new ChunkStreamer(world, new IslandGenerator(), chunkRenderer, RENDER_DISTANCE);
+dayNight.glow = chunkRenderer.glow;
+const streamer = new ChunkStreamer(world, new IslandGenerator(), chunkRenderer, quality().renderDistance);
 
 const spawnPoint = new THREE.Vector3(SPAWN_POINT.x, SPAWN_POINT.y, SPAWN_POINT.z);
 const player = new Player(world);
@@ -105,11 +111,39 @@ function setContinueHint(on: boolean): void {
   input.lockEnabled = on; // while shown, a click on the world re-captures the mouse
 }
 
-// Settings (kept in this browser) and the persistent HUD.
-const settings = new Settings();
+// Persistent HUD and the visible effects of the settings.
 let reducedMotion = false;
+let animateLight = false;
+let lastQuality = settings.data.quality;
+const toast = document.createElement('div');
+toast.id = 'toast';
+toast.className = 'hud';
+toast.setAttribute('role', 'status');
+document.body.appendChild(toast);
+let toastTimer = 0;
+function showToast(text: string): void {
+  toast.textContent = text;
+  toast.classList.add('show');
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2200);
+}
 function applySettings(): void {
   const d = settings.data;
+  if (d.quality !== lastQuality) {
+    lastQuality = d.quality;
+    game.setMaxPixelRatio(quality().maxPixelRatio);
+    streamer.renderDistance = quality().renderDistance;
+    sky.setQuality(quality());
+  }
+  animateLight = quality().animatedLight && !d.reducedMotion;
+  chunkRenderer.uniforms.animate.value = animateLight ? 1 : 0;
+  if (d.theme !== dayNight.theme) {
+    dayNight.setTheme(d.theme, d.reducedMotion);
+    ambience.chime(d.theme === 'night');
+    showToast(d.theme === 'night' ? 'Night falls over the village' : 'The sun rises over the village');
+  }
+  labels.enabled = d.labels;
+  ambience.setEnabled(d.sound);
   player.sensitivity = d.sensitivity;
   hud.hintsVisible = d.hints;
   reducedMotion = d.reducedMotion;
@@ -126,8 +160,9 @@ const hud = new Hud(document.body, getContent().profile, {
 settings.onChange = applySettings;
 
 const interaction = new Interaction(game.scene, world, player);
+const labels = new Labels(document.body, world);
 const debug = new DebugOverlay(document.body);
-const reg = interactions as unknown as Record<string, { title: string; prompt: string; panel: string }>;
+const reg = interactions as unknown as Record<string, { title: string; prompt: string; panel: string; action?: string }>;
 
 let panelEventAt = -1e9;
 const panel = new Panel(document.body, {
@@ -159,7 +194,8 @@ const panel = new Panel(document.body, {
 
 interaction.onHover = (id) => {
   if (id && reg[id]) {
-    prompt.innerHTML = `<kbd>E</kbd> ${reg[id].prompt}`;
+    const text = reg[id].action === 'toggle_theme' ? `Turn the shrine: switch to ${dayNight.theme === 'day' ? 'night' : 'day'}` : reg[id].prompt;
+    prompt.innerHTML = `<kbd>E</kbd> ${text}`;
     prompt.style.display = 'block';
   } else {
     prompt.style.display = 'none';
@@ -182,6 +218,14 @@ function contentFor(panelName: string): PanelContent | undefined {
 }
 interaction.onActivate = (id) => {
   const entry = reg[id];
+  if (entry?.action === 'toggle_theme') {
+    // No panel: the world itself changes. The shrine stays in focus so it can be switched back at once.
+    settings.set('theme', dayNight.theme === 'day' ? 'night' : 'day');
+    prompt.style.display = 'none';
+    hoverId = null;
+    interaction.clear();
+    return;
+  }
   const content = entry && contentFor(entry.panel);
   if (!content) { console.error(`interaction "${id}" has no panel content`); return; }
   openPanel(content);
@@ -250,8 +294,11 @@ game.onRender((_alpha, dt) => {
   streamer.update(player.position.x, player.position.z);
   chunkRenderer.update();
   player.applyToCamera(game.camera);
+  if (animateLight) chunkRenderer.uniforms.time.value += dt;
   dayNight.update(dt, player.position, streamer.renderDistance);
   sky.update(reducedMotion ? 0 : dt, player.position, dayNight.sunDir, dayNight.daylight);
+  ambience.update(dt, dayNight.daylight);
+  labels.update(performance.now(), game.camera, player.eyePosition, input.isLocked && !panel.isOpen);
   debug.update(game, player, streamer, metrics, hoverId);
   hud.update(performance.now(), player.position.x, player.position.z);
   // "Ready" = the spawn area is fully meshed and has been drawn once.
@@ -270,6 +317,13 @@ game.start();
   getBlock: (x: number, y: number, z: number) => world.getBlock(x, y, z),
   respawn: returnToSpawn,
   metrics: () => metrics.snapshot(),
+  resetMetrics: () => metrics.resetSamples(),
+  settings,
+  dayNight,
+  sky,
+  chunkRenderer,
+  ambience,
+  labels,
   player,
   interaction,
   world,

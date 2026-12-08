@@ -117,6 +117,24 @@
       }
       #panel button:hover, #panel button:focus-visible { background: #7b6238; color: #ffffa0; outline: none; }
 
+      /* ---- Place names, theme toast, and short fades (all switched off by "Reduce motion") ---- */
+      #labels { position: fixed; inset: 0; z-index: 11; pointer-events: none; overflow: hidden; }
+      .place-label {
+        position: absolute; left: 0; top: 0; font-family: var(--mc-font); font-size: 23px; color: #fff; white-space: nowrap;
+        background: rgba(20,18,14,.72); padding: 1px 12px; border: 2px solid #c9b27a; text-shadow: 2px 2px 0 #000; will-change: transform;
+      }
+      #toast {
+        left: 50%; top: 17%; transform: translate(-50%, -8px); font-size: 28px; padding: 6px 20px; z-index: 13;
+        background: rgba(20,18,14,.82); border: 2px solid #c9b27a; text-shadow: 2px 2px 0 #000; opacity: 0;
+        transition: opacity .45s ease, transform .45s ease;
+      }
+      #toast.show { opacity: 1; transform: translate(-50%, 0); }
+      #panel { animation: fade-in .16s ease-out; }
+      #panel .card { animation: card-in .2s ease-out; }
+      #prompt { animation: fade-in .12s ease-out; }
+      @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes card-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
       /* ---- Persistent HUD ---- */
       #hud { position: fixed; inset: 0; pointer-events: none; z-index: 12; font-family: var(--mc-font); color: #fff; }
       #hud .hud-id { position: absolute; top: 8px; left: 10px; display: flex; flex-direction: column; background: rgba(20,18,14,.7); padding: 4px 10px; border-left: 4px solid #c9b27a; text-shadow: 2px 2px 0 #000; }
