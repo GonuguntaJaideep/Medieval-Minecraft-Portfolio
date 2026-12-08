@@ -24,7 +24,7 @@ Production build: `npm run build`, then `npm run preview` and open the URL it pr
 | Double-tap Space, or F | Toggle creative flight (Space up, C down; touching the ground ends it) |
 | E | Use what the crosshair is on (the sign) |
 | H | Return to spawn |
-| Esc | Pause, or close the panel |
+| Esc | Close the panel (click to continue), or pause during play |
 | F3 | Debug and performance numbers (FPS, draw calls, triangles, memory, load time) |
 
 ## Try this

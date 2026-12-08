@@ -87,6 +87,18 @@ prompt.className = 'hud';
 prompt.style.display = 'none';
 document.body.appendChild(prompt);
 
+// Shown after Esc closes a panel: browsers only allow re-capturing the mouse on a click, not on a key press.
+const continueHint = document.createElement('div');
+continueHint.id = 'continue-hint';
+continueHint.className = 'hud';
+continueHint.textContent = 'Click to continue';
+continueHint.style.display = 'none';
+document.body.appendChild(continueHint);
+function setContinueHint(on: boolean): void {
+  continueHint.style.display = on ? 'block' : 'none';
+  input.lockEnabled = on; // while shown, a click on the world re-captures the mouse
+}
+
 const interaction = new Interaction(game.scene, world, player);
 const debug = new DebugOverlay(document.body);
 const reg = interactions as unknown as Record<string, { title: string; prompt: string; panel: string }>;
@@ -96,8 +108,13 @@ const panel = new Panel(document.body, {
   onClose: (viaButton) => {
     // A click is a user gesture, so the pointer can be re-captured straight away.
     // After Esc it cannot; fall back to the pause screen.
-    if (viaButton) input.requestLock(() => { menu.visible = true; });
-    else menu.visible = true;
+    if (viaButton) {
+      input.requestLock(() => { menu.visible = true; });
+    } else {
+      // Esc closes only the panel (no pause menu). Try to re-capture; if the browser refuses, ask for a click.
+      setContinueHint(true);
+      input.requestLock();
+    }
   },
 });
 
@@ -131,7 +148,8 @@ document.addEventListener('pointerlockchange', () => {
   if (input.isLocked) {
     menu.started = true;
     menu.visible = false;
-  } else if (!panel.isOpen) {
+    setContinueHint(false);
+  } else if (!panel.isOpen && continueHint.style.display === 'none') {
     menu.visible = true;
   }
 });

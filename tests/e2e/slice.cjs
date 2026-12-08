@@ -172,8 +172,22 @@ function check(name, pass, detail = '') {
   await place(3.5, 64, 8.5, 0, 0); await aimAt(3.5, 65.5, 5.5); await sleep(150);
   await page.keyboard.press('KeyE'); await sleep(250);
   check('9. The sign can be opened again', await panelOpen());
-  await page.keyboard.press('Escape'); await sleep(250);
-  check('9. Esc dismisses the panel (then the pause screen shows)', !(await panelOpen()) && await menuShown() && !(await locked()));
+  // Emulate Chrome refusing to re-lock on a key press (no user activation): the next request does nothing.
+  await page.evaluate(() => { const orig = Element.prototype.requestPointerLock; Element.prototype.requestPointerLock = function () { Element.prototype.requestPointerLock = orig; return Promise.reject(new Error('refused')); }; });
+  await page.keyboard.press('Escape'); await sleep(300);
+  check('9. Esc closes ONLY the panel: no pause menu appears', !(await panelOpen()) && !(await menuShown()));
+  if (!(await locked())) {
+    check('9. If the browser will not re-lock on a key press, "Click to continue" is shown', await page.evaluate(() => getComputedStyle(document.getElementById('continue-hint')).display !== 'none'));
+    await page.mouse.click(640, 360); await sleep(400);
+  }
+  check('9. Playing again (mouse captured, hint and menu hidden)', await locked() && !(await menuShown()) && await page.evaluate(() => getComputedStyle(document.getElementById('continue-hint')).display === 'none'));
+  const afterEsc = await st(); await hold('KeyW', 300);
+  check('9. Movement works after Esc-closing the panel', Math.abs((await st()).z - afterEsc.z) > 0.3);
+  await page.keyboard.press('Escape'); await sleep(200);
+  // Esc during normal play (no panel) still pauses
+  if (REAL_LOCK) { /* headless CDP key events do not release a real lock; emulate the browser's own release */ }
+  await page.evaluate(() => document.exitPointerLock()); await sleep(300);
+  check('9. Esc/unlock during normal play still shows the pause menu', await menuShown());
   await page.click('#m-resume'); await sleep(400);
   check('9. Resume from the pause screen recaptures the mouse', await locked() && !(await menuShown()));
 

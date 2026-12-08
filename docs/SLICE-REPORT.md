@@ -32,7 +32,7 @@ Raw runs: `docs/evidence/metrics-*.json`. Screenshots: `docs/evidence/`.
 ## Tests run
 - `npm test`: 10 tool tests (NBT, `.schem` v2 and v3 incl. multi-byte varints, bad version, truncated data, palette mapping incl. unknown-block failure, rotation, the real world build and that the hotspot sits on the sign block). 10/10.
 - `npm run build` (world freshness check, `tsc --noEmit`, Vite production build): passes. Only Vite's bundle-size warning (Three.js).
-- `npm run test:e2e` (`tests/e2e/slice.cjs`, 46 checks covering Jai's 10 acceptance steps plus walking, jumping, wall and glass collision, flight, 7 negative "ordinary block" checks, panel focus, Esc, void respawn): **46/46** on the dev server (headless, pointer-lock shim) and **46/46** on the production build (headed Chromium, real Pointer Lock).
+- `npm run test:e2e` (`tests/e2e/slice.cjs`, 50 checks covering Jai's 10 acceptance steps plus walking, jumping, wall and glass collision, flight, 7 negative "ordinary block" checks, panel focus, Esc, void respawn): **50/50** on the dev server (headless, pointer-lock shim) and **50/50** on the production build (headed Chromium, real Pointer Lock).
 - The earlier sandbox acceptance suite tested break/place, hotbar and saves, which this project removes on purpose. Its movement and collision checks were carried into `slice.cjs`.
 
 ## Known issues and limits
