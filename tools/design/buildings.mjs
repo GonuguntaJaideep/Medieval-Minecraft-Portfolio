@@ -252,6 +252,20 @@ export function well() {
   v.set(2, 3, 2, fence());
   return v;
 }
+/** Sun and Moon Shrine: a brick spire between a sun stone and a moon stone on low pedestals. Looking at it and pressing E switches day and night. */
+export function sunMoonShrine() {
+  const v = new Vol('sun-moon-shrine', 9, 9, 9);
+  v.fill(0, 0, 0, 8, 0, 8, B.brick);
+  v.fill(1, 1, 1, 7, 1, 7, slab('cobble'));                                   // one low step all round
+  for (const x of [2, 6]) { v.fill(x, 1, 4, x, 2, 4, B.brick); }              // two pedestals
+  v.set(2, 3, 4, P('shrine_moon')); v.set(6, 3, 4, P('shrine_sun'));
+  v.fill(4, 1, 4, 4, 6, 4, B.brick);                                          // the spire between them: a landmark from the spawn road
+  v.set(4, 7, 4, B.lantern);
+  for (const [x, z] of [[1, 1], [7, 1], [1, 7], [7, 7]]) { v.fill(x, 2, z, x, 3, z, fence()); v.set(x, 4, z, B.lantern); }
+  for (const [x, z] of [[3, 2], [5, 2], [3, 6], [5, 6]]) v.set(x, 2, z, B.planter);
+  v.hotspot('shrine.sun_moon', [2, 1, 4], [2, 2, 4], [2, 3, 4], [4, 1, 4], [4, 2, 4], [4, 3, 4], [6, 1, 4], [6, 2, 4], [6, 3, 4]);
+  return v;
+}
 export function marketStall(name, c1, c2) {
   const v = new Vol(name, 7, 6, 5);
   v.fill(0, 0, 0, 6, 0, 4, B.road);

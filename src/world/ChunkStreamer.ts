@@ -13,7 +13,14 @@ import { ChunkRenderer } from '../rendering/ChunkRenderer';
  * chunk is (re)generated, so the saved world is just this delta.
  */
 export class ChunkStreamer {
-  renderDistance: number;
+  private rd: number;
+  get renderDistance(): number { return this.rd; }
+  /** Change how far chunks are loaded (quality setting). The next update() loads or unloads to match. */
+  set renderDistance(v: number) { if (v !== this.rd) { this.rd = v; this.settled = false; } }
+  /** True once nothing is missing or pending around the last position: update() can then skip its scan. */
+  private settled = false;
+  private lastPcx = NaN;
+  private lastPcz = NaN;
   private readonly world: ChunkManager;
   private readonly generator: IWorldGenerator;
   private readonly renderer: ChunkRenderer;
@@ -36,7 +43,7 @@ export class ChunkStreamer {
     this.world = world;
     this.generator = generator;
     this.renderer = renderer;
-    this.renderDistance = renderDistance;
+    this.rd = renderDistance;
     this.spawnWorkers();
   }
 
@@ -56,7 +63,10 @@ export class ChunkStreamer {
   update(px: number, pz: number): void {
     const pcx = Math.floor(px / CHUNK_SIZE);
     const pcz = Math.floor(pz / CHUNK_SIZE);
-    const r = this.renderDistance;
+    const r = this.rd;
+    if (pcx !== this.lastPcx || pcz !== this.lastPcz) { this.settled = false; this.lastPcx = pcx; this.lastPcz = pcz; }
+    // Standing still with everything loaded: skip the scan (it walks ~200 map lookups and copies the chunk list every frame).
+    if (this.settled && this.pending.size === 0) return;
 
     // Request missing chunks, nearest first, up to the in-flight cap.
     if (this.pending.size < ChunkStreamer.MAX_PENDING) {
@@ -92,6 +102,14 @@ export class ChunkStreamer {
         this.renderer.removeChunkMesh(chunk.cx, chunk.cz);
       }
     }
+    this.settled = this.pending.size === 0 && this.noneMissing(pcx, pcz, r);
+  }
+
+  private noneMissing(pcx: number, pcz: number, r: number): boolean {
+    for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+      if (dx * dx + dz * dz <= r * r && !this.world.getChunk(pcx + dx, pcz + dz)) return false;
+    }
+    return true;
   }
 
   /** Worker result → live chunk (also used by the synchronous spawn pre-gen). */

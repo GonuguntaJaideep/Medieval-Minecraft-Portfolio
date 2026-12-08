@@ -14,6 +14,9 @@ export class Game {
   static readonly FIXED_DT = 1 / 60;
   private static readonly MAX_FRAME_TIME = 0.25; // clamp to avoid spiral of death after tab-out
 
+  /** Upper limit for the device pixel ratio (quality setting). Fewer pixels drawn = faster on weak graphics chips. */
+  private maxPixelRatio = 1;
+
   private accumulator = 0;
   private lastTime = 0;
   private running = false;
@@ -28,7 +31,7 @@ export class Game {
 
   constructor(container: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: false });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.maxPixelRatio));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     container.appendChild(this.renderer.domElement);
 
@@ -44,6 +47,12 @@ export class Game {
     this.camera.position.set(0, 2, 5);
 
     window.addEventListener('resize', this.onResize);
+  }
+
+  setMaxPixelRatio(n: number): void {
+    this.maxPixelRatio = n;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, n));
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
   }
 
   /** Register a fixed-timestep update callback (physics, game logic). */

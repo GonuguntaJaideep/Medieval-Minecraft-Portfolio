@@ -129,6 +129,10 @@ for (const icon of ['anvil', 'scroll', 'raven', 'brush', 'ship', 'shield']) {
   rot90[`hsign_${icon}_x`] = `hsign_${icon}_z`; rot90[`hsign_${icon}_z`] = `hsign_${icon}_x`;
 }
 
+// ---- Sun and Moon Shrine stones (append-only: new ids go at the end). They glow a little, which makes the shrine a night beacon.
+add({ key: 'shrine_sun', name: 'Sun stone', solid: true, transparent: false, tiles: all('sun'), emit: 13 });
+add({ key: 'shrine_moon', name: 'Moon stone', solid: true, transparent: false, tiles: all('moon'), emit: 13 });
+
 if (out.length > 255) throw new Error(`too many block ids: ${out.length}`);
 const result = {
   _comment: 'Single source of truth for block ids. GENERATED for ids >= 15 by tools/gen-palette.mjs (ids 0-14 are hand-written and kept). Read by the engine (src/world/BlockRegistry.ts) and by tools/*. Ids are append-only: never renumber, they are stored in generated world data. Tile names resolve to atlas slots in src/world/BlockRegistry.ts (Tile). boxes = 1/16-unit boxes of non-cube models. emit = block light level.',

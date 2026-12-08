@@ -1,13 +1,13 @@
 {
   "note": "timings are from the machine that ran the build; they are not browser or old-hardware numbers",
   "node": "v22.23.5",
-  "conversionMs": 8.4,
-  "totalBuildMs": 20.85,
-  "uniqueStructures": 31,
-  "placements": 54,
-  "uniqueVolumes": 33,
-  "placedBlocks": 9204,
-  "hotspotCells": 15,
+  "conversionMs": 15.17,
+  "totalBuildMs": 32.51,
+  "uniqueStructures": 32,
+  "placements": 55,
+  "uniqueVolumes": 34,
+  "placedBlocks": 9360,
+  "hotspotCells": 24,
   "structures": [
     {
       "id": "map-plinth",
@@ -96,6 +96,17 @@
       ],
       "paletteEntries": 3,
       "nonAirBlocks": 5
+    },
+    {
+      "id": "sun-moon-shrine",
+      "schemVersion": 2,
+      "size": [
+        9,
+        9,
+        9
+      ],
+      "paletteEntries": 8,
+      "nonAirBlocks": 156
     },
     {
       "id": "welcome-sign",

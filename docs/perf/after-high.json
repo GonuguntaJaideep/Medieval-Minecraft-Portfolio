@@ -1,0 +1,57 @@
+{
+ "label": "after-high",
+ "url": "http://localhost:4173/",
+ "wallLoadMs": 1717,
+ "views": {
+  "spawn": {
+   "fpsAvg": 29.9,
+   "fpsMin": 20,
+   "p95ms": 50,
+   "drawCalls": 59,
+   "triangles": 100520
+  },
+  "plaza": {
+   "fpsAvg": 34,
+   "fpsMin": 20,
+   "p95ms": 49.9,
+   "drawCalls": 48,
+   "triangles": 73300
+  },
+  "plaza-look-up": {
+   "fpsAvg": 28.5,
+   "fpsMin": 20,
+   "p95ms": 50,
+   "drawCalls": 48,
+   "triangles": 73300
+  },
+  "bridge-north": {
+   "fpsAvg": 41.8,
+   "fpsMin": 20,
+   "p95ms": 33.4,
+   "drawCalls": 24,
+   "triangles": 35504
+  },
+  "dock-edge": {
+   "fpsAvg": 51.8,
+   "fpsMin": 29.9,
+   "p95ms": 33.4,
+   "drawCalls": 17,
+   "triangles": 19854
+  }
+ },
+ "load": {
+  "loadMs": 1680.0999999999767,
+  "geometries": 56,
+  "textures": 3,
+  "heapMB": 10.68115234375
+ },
+ "transferKB": 191,
+ "sceneMemory": {
+  "meshes": 80,
+  "geometryMB": 5.97,
+  "geometries": 62,
+  "textures": 3
+ },
+ "chunks": 169,
+ "errors": []
+}

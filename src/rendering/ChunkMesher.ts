@@ -67,7 +67,6 @@ export interface ChunkMeshData {
 
 interface GeoBuffers {
   positions: number[];
-  normals: number[];
   uvs: number[];
   /** Per-vertex (skyLight, blockLight), each pre-multiplied by face shade, 0..1. */
   lights: number[];
@@ -75,16 +74,18 @@ interface GeoBuffers {
 }
 
 function newBuffers(): GeoBuffers {
-  return { positions: [], normals: [], uvs: [], lights: [], indices: [] };
+  return { positions: [], uvs: [], lights: [], indices: [] };
 }
 
 function toGeometry(b: GeoBuffers): THREE.BufferGeometry | null {
   if (b.indices.length === 0) return null;
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(b.positions, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(b.normals, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uvs, 2));
-  g.setAttribute('light', new THREE.Float32BufferAttribute(b.lights, 2));
+  // Light is 0..1 baked per vertex; 8 bits are plenty (steps of 1/255 under the 1/15 light levels) and cost a quarter of a float.
+  const light = new Uint8Array(b.lights.length);
+  for (let i = 0; i < light.length; i++) light[i] = Math.round(Math.min(1, Math.max(0, b.lights[i])) * 255);
+  g.setAttribute('light', new THREE.BufferAttribute(light, 2, true));
   g.setIndex(b.indices);
   return g;
 }
@@ -107,7 +108,6 @@ function emitBox(
         by + c.pos[1] * height,
         bz + c.pos[2] * width,
       );
-      buf.normals.push(face.dir[0], face.dir[1], face.dir[2]);
       buf.uvs.push(tu + c.uv[0] * tileW, tv + c.uv[1] * tileH);
       buf.lights.push(skyLight, blockLight);
     }
@@ -160,7 +160,6 @@ function emitModel(
         const pz = c.pos[2] ? b[5] : b[2];
         const [u, v] = faceUV(f, px, py, pz);
         buf.positions.push(x + px, y + py, z + pz);
-        buf.normals.push(face.dir[0], face.dir[1], face.dir[2]);
         buf.uvs.push(tu + u * tileW, tv + v * tileH);
         buf.lights.push((sky / 15) * s, (blk / 15) * s);
       }
@@ -261,7 +260,6 @@ export function meshChunk(chunk: Chunk, world: ChunkManager): ChunkMeshData {
 
           for (const c of face.corners) {
             buf.positions.push(x + c.pos[0], y + c.pos[1], z + c.pos[2]);
-            buf.normals.push(face.dir[0], face.dir[1], face.dir[2]);
             buf.uvs.push(tu + c.uv[0] * tileW, tv + c.uv[1] * tileH);
             buf.lights.push(sky, blk);
           }

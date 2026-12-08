@@ -5,6 +5,12 @@
   "prompt": "Read the sign",
   "panel": "welcome"
  },
+ "shrine.sun_moon": {
+  "title": "Sun and Moon Shrine",
+  "prompt": "Turn the shrine: switch day and night",
+  "panel": "",
+  "action": "toggle_theme"
+ },
  "map.village": {
   "title": "Village map",
   "prompt": "Open the village map",

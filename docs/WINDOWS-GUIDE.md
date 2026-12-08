@@ -4,7 +4,7 @@ Written for someone who has never used a terminal. Follow the steps in order. An
 
 ## What the words mean
 - **Repository ("repo")**: the project folder, with its whole history, stored on GitHub.
-- **Branch**: one version of the project. This project has several; each stage of the work lives on its own branch. **You need the branch `claude/project-thread-lghpvp`**, which contains the village, all the content, and Browse mode.
+- **Branch**: one version of the project. This project has several; each stage of the work lives on its own branch. **You need the branch `claude/project-thread-u3xm4y`**, which contains the village, all the content, Browse mode, and the polish stage (day and night, quality settings).
 - **Terminal**: a window where you type commands instead of clicking. We use **PowerShell**, which is already on Windows.
 - **Node.js / npm**: the tool that runs the site on your own computer. **Git**: the tool that downloads the project from GitHub.
 
@@ -62,11 +62,11 @@ git fetch origin
 ```
 (Asks GitHub which branches and updates exist. Prints nothing, or a few lines, when done.)
 ```
-git checkout claude/project-thread-lghpvp
+git checkout claude/project-thread-u3xm4y
 ```
-(Switches your folder to this version. **Success:** `Switched to branch 'claude/project-thread-lghpvp'` or `Switched to a new branch ... set up to track 'origin/...'`.)
+(Switches your folder to this version. **Success:** `Switched to branch 'claude/project-thread-u3xm4y'` or `Switched to a new branch ... set up to track 'origin/...'`.)
 ```
-git pull origin claude/project-thread-lghpvp
+git pull origin claude/project-thread-u3xm4y
 ```
 (Downloads the newest changes on that branch. **Success:** `Already up to date.` or a list of files changed.)
 
@@ -94,6 +94,9 @@ Now open **Chrome or Edge** and go to **http://localhost:5173/**
 - Along the top: your name and title, where you are, and the buttons Map, Resume, Contact, Settings and **Browse mode**. The buttons are clicked when the mouse is free (press Esc first).
 - **Browse mode** (the normal website): press Esc, click **Browse mode**; or open http://localhost:5173/#/browse directly. Click **Explore the village in 3D** to go back.
 - The text everywhere is placeholder text in yellow `[brackets]` until you fill in your content (see `docs/CONTENT-GUIDE.md`).
+- **Day and night:** walk to the **Sun and Moon Shrine** (west of the road just north of where you start: a tall brick spire between a gold sun stone and a blue moon stone), look at it and press **E**. Press **E** again to go back. The same switch is in Settings (O).
+- **Quality:** Settings (O) > Quality. It starts on **Low** (fastest). If the picture is smooth, try Medium or High.
+- **Sound:** Settings (O) > Ambient sound. It is always off when you open the site.
 - Press **F3** in the 3D view for performance numbers (FPS and so on). Please send me those from your real computer.
 
 ### Stopping and starting again later

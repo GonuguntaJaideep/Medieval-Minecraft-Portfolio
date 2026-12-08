@@ -28,7 +28,7 @@ export const Tile = {
   leaves: 14, road: 15, stone_brick: 16, hay_side: 17, hay_top: 18, barrel_side: 19, barrel_top: 20, crate: 21,
   wool_red: 22, wool_white: 23, wool_blue: 24, water: 25, flowers: 26, lantern: 27, anvil: 28, map: 29, wheel: 30,
   painting_a: 31, painting_b: 32, arrow_l: 33, arrow_r: 34,
-  icon_anvil: 35, icon_scroll: 36, icon_raven: 37, icon_brush: 38, icon_ship: 39, icon_shield: 40,
+  icon_anvil: 35, icon_scroll: 36, icon_raven: 37, icon_brush: 38, icon_ship: 39, icon_shield: 40, sun: 41, moon: 42,
 } as const;
 type TileName = keyof typeof Tile;
 

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Chunk, CHUNK_SIZE } from '../world/Chunk';
 import { ChunkManager, chunkKey } from '../world/ChunkManager';
 import { meshChunk } from './ChunkMesher';
-import { makeChunkMaterials, ChunkUniforms } from './ChunkMaterial';
+import { makeChunkMaterials, ChunkUniforms, GlowUniform } from './ChunkMaterial';
 
 interface ChunkMeshes {
   opaque: THREE.Mesh | null;
@@ -21,6 +21,7 @@ export class ChunkRenderer {
   readonly transparentMaterial: THREE.ShaderMaterial;
   /** Shared uniforms (dayFactor, fog) driven by the day/night cycle. */
   readonly uniforms: ChunkUniforms;
+  readonly glow: GlowUniform;
 
   constructor(scene: THREE.Scene, world: ChunkManager, atlas: THREE.Texture) {
     this.scene = scene;
@@ -29,6 +30,7 @@ export class ChunkRenderer {
     this.opaqueMaterial = mats.opaque;
     this.transparentMaterial = mats.transparent;
     this.uniforms = mats.uniforms;
+    this.glow = mats.glow;
   }
 
   /** Re-mesh dirty chunks. Budgeted so a burst of edits can't hitch a frame badly. */
