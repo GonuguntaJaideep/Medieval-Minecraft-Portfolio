@@ -155,7 +155,7 @@ test('the real village builds without errors or warnings; every hotspot sits on 
   for (const id of Object.keys(inter).filter((k) => !k.startsWith('_'))) assert.ok(used.has(id), `${id} has a hotspot`);
 });
 
-test('destination registry: unique ids, a registered sign for each, placeholder content for each, landing inside an island', () => {
+test('destination registry: unique ids, a registered sign for each, content panel for each, landing inside an island', () => {
   const reg = JSON.parse(fs.readFileSync('world/destinations.json', 'utf8')).destinations;
   const layout = JSON.parse(fs.readFileSync('world/layout.json', 'utf8'));
   const inter = JSON.parse(fs.readFileSync('src/world/interactions.json', 'utf8'));
@@ -165,7 +165,7 @@ test('destination registry: unique ids, a registered sign for each, placeholder 
   for (const d of reg) {
     for (const f of ['id', 'name', 'position', 'landing', 'yaw', 'pitch', 'contentId']) assert.ok(d[f] !== undefined, `${d.id}.${f}`);
     assert.ok(inter[d.hotspot], `${d.id} hotspot registered`);
-    assert.ok(panels.includes(d.contentId), `${d.id} content id in panels.ts`);
+    assert.ok(panels.includes(d.contentId) || inter[d.hotspot].panel === 'map', `${d.id} content id in panels.ts (or the map panel)`);
     assert.ok(layout.islands.some((i) => i.id === d.island), d.id);
   }
 });

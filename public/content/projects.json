@@ -1,0 +1,87 @@
+{
+  "projects": [
+    {
+      "id": "project-one",
+      "title": "[Project 1 title]",
+      "summary": "[One or two sentences: what this project is and why it matters.]",
+      "year": "[Year]",
+      "role": "[Your role]",
+      "tags": ["[Tag 1]", "[Tag 2]"],
+      "exhibition": "exhibit_1",
+      "cover": { "src": "", "alt": "", "caption": "[Cover image to be added]" },
+      "caseStudy": {
+        "brief": {
+          "text": ["[The brief: who it was for, what was asked, any limits.]"],
+          "media": [
+            { "type": "image", "src": "media/placeholder.svg", "alt": "Grey placeholder illustration standing in for a project image", "caption": "[Image caption. This picture is a stand-in; replace the file.]" }
+          ]
+        },
+        "research": {
+          "text": ["[Research: what you studied, who you talked to, what you observed.]"],
+          "media": [
+            { "type": "diagram", "src": "", "alt": "", "caption": "[Diagram to be added: e.g. a user journey or system map]" }
+          ]
+        },
+        "insights": {
+          "text": ["[Insights: the key things you learned from the research.]"],
+          "media": []
+        },
+        "exploration": {
+          "text": ["[Exploration: the ideas and concepts you tried, including ones you dropped.]"],
+          "media": [
+            { "type": "image", "src": "", "alt": "", "caption": "[Concept sketches to be added]" }
+          ]
+        },
+        "development": {
+          "text": ["[Development: how the chosen idea was refined, tested and built.]"],
+          "media": [
+            { "type": "video", "src": "", "alt": "", "caption": "[Video to be added: e.g. a prototype test]" },
+            { "type": "prototype", "url": "", "title": "[Prototype link title]", "caption": "[Link to an interactive prototype, to be added]" }
+          ]
+        },
+        "outcome": {
+          "text": ["[Outcome: what was made, what happened, what you would do next. Only state real results.]"],
+          "media": [
+            { "type": "link", "url": "", "title": "[External link title]", "caption": "[Optional link, e.g. a publication or a project page]" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "project-two",
+      "title": "[Project 2 title]",
+      "summary": "[One or two sentences about this project.]",
+      "year": "[Year]",
+      "role": "[Your role]",
+      "tags": ["[Tag 1]"],
+      "exhibition": "exhibit_2",
+      "cover": { "src": "", "alt": "", "caption": "[Cover image to be added]" },
+      "caseStudy": {
+        "brief": { "text": ["[The brief.]"], "media": [] },
+        "research": { "text": ["[Research.]"], "media": [] },
+        "insights": { "text": ["[Insights.]"], "media": [] },
+        "exploration": { "text": ["[Exploration.]"], "media": [] },
+        "development": { "text": ["[Development.]"], "media": [] },
+        "outcome": { "text": ["[Outcome.]"], "media": [] }
+      }
+    },
+    {
+      "id": "project-three",
+      "title": "[Project 3 title]",
+      "summary": "[One or two sentences about this project.]",
+      "year": "[Year]",
+      "role": "[Your role]",
+      "tags": ["[Tag 1]"],
+      "exhibition": "exhibit_3",
+      "cover": { "src": "", "alt": "", "caption": "[Cover image to be added]" },
+      "caseStudy": {
+        "brief": { "text": ["[The brief.]"], "media": [] },
+        "research": { "text": ["[Research.]"], "media": [] },
+        "insights": { "text": ["[Insights.]"], "media": [] },
+        "exploration": { "text": ["[Exploration.]"], "media": [] },
+        "development": { "text": ["[Development.]"], "media": [] },
+        "outcome": { "text": ["[Outcome.]"], "media": [] }
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "email": "[your.email@example.com]",
+  "availability": "[Optional: e.g. where you are based or what you are open to.]",
+  "socials": [
+    { "label": "LinkedIn", "url": "" },
+    { "label": "Instagram", "url": "" },
+    { "label": "Behance", "url": "" }
+  ],
+  "contactForm": { "endpoint": "" }
+}

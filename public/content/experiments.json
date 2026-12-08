@@ -1,0 +1,8 @@
+{
+  "items": [
+    { "kind": "illustration", "title": "[Illustration title]", "description": "[A line about this piece.]", "image": { "src": "", "alt": "", "caption": "[Image to be added]" }, "url": "" },
+    { "kind": "sketch", "title": "[Sketch title]", "description": "[A line about this sketch.]", "image": { "src": "", "alt": "", "caption": "[Image to be added]" }, "url": "" },
+    { "kind": "experiment", "title": "[Visual experiment title]", "description": "[A line about this experiment.]", "image": { "src": "", "alt": "", "caption": "[Image to be added]" }, "url": "" },
+    { "kind": "small-project", "title": "[Small project title]", "description": "[A line about this small project.]", "image": { "src": "", "alt": "", "caption": "[Image to be added]" }, "url": "" }
+  ]
+}

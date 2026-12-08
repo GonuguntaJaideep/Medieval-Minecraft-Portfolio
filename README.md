@@ -44,3 +44,7 @@ src/content/panels.ts       panel text (placeholder); separate from world and en
 Commands: `npm run design` (regenerate structures and layout), `npm run world` (convert to engine data), `npm run palette` (regenerate block shapes), `npm test` (tool tests), `npm run build`, `npm run test:e2e` (needs Playwright and a running server; see the header of `tests/e2e/village.cjs`).
 
 See `docs/VILLAGE-REPORT.md` for the village stage (measurements, tests, known issues, differences from the architecture), `docs/SLICE-REPORT.md` for the earlier slice, and `ASSETS/LEDGER.csv` for asset provenance.
+
+
+## Your content
+All portfolio text, pictures and the resume PDF live in `public/content/`. See `docs/CONTENT-GUIDE.md` (what to edit) and `docs/WINDOWS-GUIDE.md` (running it on Windows). `npm run content:check` explains problems in plain language.

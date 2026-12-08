@@ -116,11 +116,35 @@
         border: 2px solid; border-color: #c9b27a #2a2118 #2a2118 #c9b27a; padding: 5px 14px;
       }
       #panel button:hover, #panel button:focus-visible { background: #7b6238; color: #ffffa0; outline: none; }
+
+      /* ---- Persistent HUD ---- */
+      #hud { position: fixed; inset: 0; pointer-events: none; z-index: 12; font-family: var(--mc-font); color: #fff; }
+      #hud .hud-id { position: absolute; top: 8px; left: 10px; display: flex; flex-direction: column; background: rgba(20,18,14,.7); padding: 4px 10px; border-left: 4px solid #c9b27a; text-shadow: 2px 2px 0 #000; }
+      #hud .hud-name { font-size: 24px; line-height: 1.1; }
+      #hud .hud-title { font-size: 17px; color: #e8dcb8; }
+      #hud .hud-where { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font-size: 22px; background: rgba(20,18,14,.7); padding: 4px 14px; border: 2px solid #c9b27a; text-shadow: 2px 2px 0 #000; white-space: nowrap; }
+      #hud .hud-nav { position: absolute; top: 8px; right: 10px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 46vw; }
+      #hud .hud-nav button { pointer-events: auto; font-family: var(--mc-font); font-size: 18px; color: #fff; background: rgba(60,48,28,.85); border: 2px solid #c9b27a; padding: 2px 9px; cursor: pointer; }
+      #hud .hud-nav button:hover, #hud .hud-nav button:focus-visible { background: #7b6238; color: #ffffa0; outline: 2px solid #fff; }
+      #hud kbd { font-size: 14px; padding: 0 4px; border-width: 1px; }
+      #hud .hud-hints { position: absolute; left: 10px; bottom: 8px; font-size: 17px; background: rgba(20,18,14,.6); padding: 3px 10px; text-shadow: 1px 1px 0 #000; }
+      #debug { top: 64px; }
+      @media (max-width: 1100px) { #hud .hud-where { top: 60px; } #hud .hud-nav { max-width: 60vw; } }
+      html.large-text #panel .card { font-size: 26px; }
+      html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { transition: none !important; animation: none !important; }
+      #panel .settings input[type=range] { width: 100%; max-width: 360px; }
+      #panel .settings label { cursor: pointer; }
+      #panel h3 { margin: 14px 0 4px; font-size: 26px; }
+      #panel h4 { margin: 8px 0 2px; font-size: 22px; }
+      #panel a { color: #7a2e14; }
+      #panel a.pc-btn:not(.pc-secondary) { color: #fff; }
+      #panel .card { -webkit-overflow-scrolling: touch; }
     </style>
   </head>
   <body>
     <div id="app"></div>
     <div id="crosshair"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/entry.ts"></script>
+    <noscript><p style="position:fixed;inset:0;margin:0;padding:24px;background:#efe3c2;color:#2a2118;font:18px Georgia,serif">This portfolio needs JavaScript. Please enable it in your browser settings.</p></noscript>
   </body>
 </html>

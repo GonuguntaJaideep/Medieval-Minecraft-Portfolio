@@ -1,0 +1,28 @@
+{
+  "name": "[Your name]",
+  "title": "[Your title, e.g. Industrial Design student]",
+  "tagline": "[One sentence that says who you are and what you make.]",
+  "welcome": [
+    "[Welcome paragraph: say hello and explain what visitors will find in this village.]",
+    "[Optional second paragraph: what you would like visitors to look at first.]"
+  ],
+  "about": {
+    "intro": [
+      "[About you, paragraph 1: who you are and what you study or do.]",
+      "[About you, paragraph 2: what led you to design.]"
+    ],
+    "philosophy": [
+      "[Your design philosophy: the beliefs that guide how you work.]"
+    ],
+    "interests": [
+      "[Interest 1]",
+      "[Interest 2]",
+      "[Interest 3]"
+    ]
+  },
+  "portrait": { "src": "", "alt": "", "caption": "[Portrait photo to be added]" },
+  "sketches": [
+    { "src": "", "alt": "", "caption": "[Sketch 1 to be added]" },
+    { "src": "", "alt": "", "caption": "[Sketch 2 to be added]" }
+  ]
+}

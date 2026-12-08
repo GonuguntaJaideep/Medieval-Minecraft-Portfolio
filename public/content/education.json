@@ -1,0 +1,10 @@
+{
+  "items": [
+    {
+      "institution": "[School or university]",
+      "qualification": "[Degree or course]",
+      "period": "[Start - End]",
+      "details": ["[Detail: a relevant module, award or focus area]"]
+    }
+  ]
+}
