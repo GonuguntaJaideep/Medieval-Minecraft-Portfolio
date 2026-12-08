@@ -117,6 +117,13 @@ const panel = new Panel(document.body, {
       // still being handled by the browser (it can release a lock taken during that press), and a key press is
       // not a click anyway. Ask for a click instead.
       setContinueHint(true);
+      // Chrome often allows re-locking after a script-released lock once the Esc key is up. Try that; if the
+      // browser refuses, the "Click to continue" hint stays and a click does it.
+      const retry = (): void => {
+        window.removeEventListener('keyup', retry);
+        window.setTimeout(() => { if (!input.isLocked && !panel.isOpen) input.requestLock(); }, 80);
+      };
+      window.addEventListener('keyup', retry);
     }
   },
 });

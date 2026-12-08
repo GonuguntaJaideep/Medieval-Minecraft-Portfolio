@@ -177,10 +177,10 @@ function check(name, pass, detail = '') {
   await page.evaluate(() => document.dispatchEvent(new Event('pointerlockchange')));
   await sleep(100);
   check('9. Esc closes ONLY the panel: no pause menu appears', !(await panelOpen()) && !(await menuShown()));
-  {
-    check('9. "Click to continue" is shown (and stays, even after a late pointer-lock event)', await page.evaluate(() => getComputedStyle(document.getElementById('continue-hint')).display !== 'none'));
-    await page.mouse.click(640, 360); await sleep(400);
-  }
+  // Either the browser re-locked after the Esc key came up, or "Click to continue" is showing and a click does it.
+  const hintVisible = () => page.evaluate(() => getComputedStyle(document.getElementById('continue-hint')).display !== 'none');
+  check('9. After Esc: re-locked automatically, or "Click to continue" is shown', (await locked()) || (await hintVisible()));
+  if (!(await locked())) { await page.mouse.click(640, 360); await sleep(400); }
   check('9. Playing again (mouse captured, hint and menu hidden)', await locked() && !(await menuShown()) && await page.evaluate(() => getComputedStyle(document.getElementById('continue-hint')).display === 'none'));
   const afterEsc = await st(); await hold('KeyW', 300);
   check('9. Movement works after Esc-closing the panel', Math.abs((await st()).z - afterEsc.z) > 0.3);
