@@ -6,6 +6,10 @@ export interface PanelCallbacks {
   onReturnToSpawn: () => void;
   /** A `data-dest` button inside the panel body was clicked (map panel): the panel closes first. */
   onTeleport?: (destinationId: string) => void;
+  /** A `data-open-panel` button inside the panel body was clicked: show that panel instead (e.g. a case study). */
+  onOpenPanel?: (panelName: string) => void;
+  /** A `data-goto` button was clicked: leave for another address (Browse mode). */
+  onGoto?: (hash: string) => void;
 }
 
 /**
@@ -44,7 +48,12 @@ export class Panel {
     this.closeBtn = this.root.querySelector('#panel-close')!;
     this.closeBtn.addEventListener('click', () => this.close(true));
     this.bodyEl.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-dest]');
+      const t = e.target as HTMLElement;
+      const nav = t.closest<HTMLElement>('[data-open-panel]');
+      if (nav && this.openFlag) { this.callbacks.onOpenPanel?.(nav.dataset.openPanel!); return; }
+      const go = t.closest<HTMLElement>('[data-goto]');
+      if (go && this.openFlag) { this.callbacks.onGoto?.(go.dataset.goto!); return; }
+      const btn = t.closest<HTMLElement>('[data-dest]');
       if (!btn || !this.openFlag) return;
       const id = btn.dataset.dest!;
       this.close(true);
@@ -52,6 +61,15 @@ export class Panel {
     });
     this.root.querySelector('#panel-spawn')!.addEventListener('click', () => {
       this.close(true, true);
+    });
+    // Keep Tab inside the dialog while it is open.
+    this.root.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const f = [...this.root.querySelectorAll<HTMLElement>('a[href], button, input, textarea, select, video[controls]')].filter((el) => !(el as HTMLButtonElement).disabled && el.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
     // Capture phase: Esc belongs to the panel while it is open.
     window.addEventListener('keydown', (e) => {
@@ -68,10 +86,11 @@ export class Panel {
   }
 
   open(content: PanelContent): void {
+    if (!this.openFlag) this.previousFocus = document.activeElement;
     this.titleEl.textContent = content.title;
     this.bodyEl.innerHTML = content.html;
     content.onOpen?.(this.bodyEl);
-    this.previousFocus = document.activeElement;
+    this.root.querySelector<HTMLElement>('.card')!.scrollTop = 0;
     this.root.style.display = 'flex';
     this.openFlag = true;
     this.closeBtn.focus();

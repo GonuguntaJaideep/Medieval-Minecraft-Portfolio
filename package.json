@@ -16,11 +16,13 @@
     "house": "node tools/make-test-house.mjs",
     "palette": "node tools/gen-palette.mjs",
     "design": "node tools/village-design.mjs",
-    "build": "npm run world:check && tsc --noEmit && vite build",
+    "build": "npm run world:check && npm run content:check && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/tools/pipeline.test.mjs",
-    "test:e2e": "node tests/e2e/village.cjs"
+    "test": "node --test tests/tools/pipeline.test.mjs tests/tools/content.test.mjs",
+    "test:e2e": "node tests/e2e/village.cjs",
+    "content:check": "node tools/check-content.mjs",
+    "test:e2e:content": "node tests/e2e/content.cjs"
   },
   "dependencies": {
     "three": "^0.184.0"

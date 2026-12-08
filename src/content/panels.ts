@@ -1,45 +1,40 @@
 /**
- * Portfolio panel content, keyed by the `panel` name in src/world/interactions.json.
- * Content only: no coordinates, block ids or engine imports live here.
- * PLACEHOLDER TEXT for the village stage; the real portfolio content comes in the next stage.
+ * Maps a building's panel name (src/world/interactions.json) to HTML built from the content files.
+ * The text itself lives in public/content/*.json; nothing is written here. No coordinates, block ids or engine imports.
  */
+import type { Content } from './types';
+import { esc, t, renderAbout, renderCaseStudy, renderContact, renderEducation, renderExperience, renderIntro, renderExperiments, renderExhibition, renderResume, renderWelcome, wireContent } from './render';
+
 export interface PanelContent {
   title: string;
-  /** Trusted, hand-written HTML (never built from user input). */
+  /** Trusted HTML produced by render.ts (all text escaped). */
   html: string;
-  /** Called after the HTML is in the panel (the map draws its canvas here). */
+  /** Called after the HTML is in the panel (the map draws its canvas here, forms get wired). */
   onOpen?: (body: HTMLElement) => void;
 }
 
-const placeholder = (what: string): string => `
-  <p><b>Placeholder.</b> ${what}</p>
-  <p>This panel is plain HTML, so it can hold text, images and links. The real content replaces this text in the content stage; nothing about the building depends on it.</p>
-  <ul><li>Press <kbd>Esc</kbd> or Close to go back.</li><li><kbd>M</kbd> opens the village map from anywhere.</li></ul>`;
+const wired = (title: string, html: string): PanelContent => ({ title, html, onOpen: wireContent });
 
-const SIMPLE: Record<string, [string, string]> = {
-  village_square: ['Village Square', 'The square connects every part of the village.'],
-  home_workshop: ['Home & Workshop', 'About me and how I work.'],
-  guild_hall: ['Guild Hall', 'Experience, collaborations and affiliations.'],
-  records_tower: ['Records Tower', 'Education, resume and documents.'],
-  raven_post: ['Raven Post', 'Contact details and social links.'],
-  artists_courtyard: ["Artist's Courtyard", 'Sketches, experiments and process work.'],
-  airship_dock: ['Airship Dock', 'Travel between the islands and the browse-mode entry.'],
-  exhibit_1: ['Exhibition 1', 'Project exhibition one.'],
-  exhibit_2: ['Exhibition 2', 'Project exhibition two.'],
-  exhibit_3: ['Exhibition 3', 'Project exhibition three.'],
-  portrait_platform: ['Portrait Platform', 'A portrait and a short introduction.'],
-};
-
-export const PANELS: Record<string, PanelContent> = {
-  welcome: {
-    title: 'Welcome to the village',
-    html: `
-      <p>This is a placeholder panel. The real introduction will replace this text.</p>
-      <ul>
-        <li>Walk with <kbd>W A S D</kbd>, look with the mouse, <kbd>Space</kbd> jumps, double-tap <kbd>Space</kbd> flies.</li>
-        <li>Press <kbd>M</kbd> for the village map. You can jump to any place from it.</li>
-        <li>Press <kbd>E</kbd> on signs to read them. Press <kbd>Esc</kbd> or use the Close button to go back.</li>
-      </ul>`,
-  },
-};
-for (const [id, [title, what]] of Object.entries(SIMPLE)) PANELS[id] = { title, html: placeholder(what) };
+/** Panel for a building/menu name, or undefined when the name is unknown. `map` and `settings` are built elsewhere. */
+export function panelFor(name: string, c: Content): PanelContent | undefined {
+  if (name.startsWith('project:')) {
+    const p = c.projects.find((x) => x.id === name.slice(8));
+    if (!p) return undefined;
+    const browse = `<p><button type="button" class="pc-btn pc-secondary" data-goto="#/browse/projects/${esc(p.id)}">Read this in Browse mode</button></p>`;
+    return wired(p.title.replace(/^\[|\]$/g, ''), renderCaseStudy(p, 3) + browse);
+  }
+  switch (name) {
+    case 'welcome':
+    case 'airship_dock':
+      return wired(name === 'welcome' ? 'Welcome to the village' : 'Airship Dock', `<p class="pc-lead">${t(c.profile.name)}, ${t(c.profile.title)}</p>${renderWelcome(c, 'explore')}`);
+    case 'home_workshop': return wired('Home & Workshop', renderAbout(c));
+    case 'guild_hall': return wired('Guild Hall', `<h3>Experience</h3>${renderExperience(c, 4)}<h3>Education</h3>${renderEducation(c, 4)}`);
+    case 'records_tower': return wired('Records Tower', renderResume(c));
+    case 'raven_post': return wired('Raven Post', renderContact(c));
+    case 'artists_courtyard': return wired("Artist's Courtyard", renderExperiments(c));
+    case 'portrait_platform': return wired('Portrait Platform', `<p class="pc-lead">${t(c.profile.name)}, ${t(c.profile.title)}</p><p>${t(c.profile.tagline)}</p>${renderIntro(c)}`);
+    case 'exhibit_1': case 'exhibit_2': case 'exhibit_3':
+      return wired(`Exhibition ${name.slice(-1)}`, renderExhibition(c, name));
+    default: return undefined;
+  }
+}

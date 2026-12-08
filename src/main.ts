@@ -16,7 +16,10 @@ import { Interaction } from './player/Interaction';
 import { DebugOverlay } from './ui/DebugOverlay';
 import { Menu } from './ui/Menu';
 import { Panel } from './ui/Panel';
-import { PANELS, PanelContent } from './content/panels';
+import { panelFor, PanelContent } from './content/panels';
+import { getContent } from './content/store';
+import { Hud } from './ui/Hud';
+import { Settings } from './ui/Settings';
 import { buildMapPanel } from './ui/MapView';
 import { destinationById, DESTINATIONS } from './world/destinations';
 import interactions from './world/interactions.json';
@@ -102,6 +105,26 @@ function setContinueHint(on: boolean): void {
   input.lockEnabled = on; // while shown, a click on the world re-captures the mouse
 }
 
+// Settings (kept in this browser) and the persistent HUD.
+const settings = new Settings();
+let reducedMotion = false;
+function applySettings(): void {
+  const d = settings.data;
+  player.sensitivity = d.sensitivity;
+  hud.hintsVisible = d.hints;
+  reducedMotion = d.reducedMotion;
+  document.documentElement.classList.toggle('large-text', d.largeText);
+  document.documentElement.classList.toggle('reduce-motion', d.reducedMotion);
+}
+const hud = new Hud(document.body, getContent().profile, {
+  map: () => openPanel(contentFor('map')!),
+  resume: () => openPanel(contentFor('records_tower')!),
+  contact: () => openPanel(contentFor('raven_post')!),
+  settings: () => openPanel(contentFor('settings')!),
+  browse: () => { location.hash = '#/browse'; location.reload(); },
+});
+settings.onChange = applySettings;
+
 const interaction = new Interaction(game.scene, world, player);
 const debug = new DebugOverlay(document.body);
 const reg = interactions as unknown as Record<string, { title: string; prompt: string; panel: string }>;
@@ -110,6 +133,8 @@ let panelEventAt = -1e9;
 const panel = new Panel(document.body, {
   onReturnToSpawn: returnToSpawn,
   onTeleport: (id) => teleportTo(id),
+  onOpenPanel: (name) => { const c = contentFor(name); if (c) panel.open(c); },
+  onGoto: (hash) => { location.hash = hash; location.reload(); },
   onClose: (viaButton) => {
     panelEventAt = performance.now();
     // A click is a user gesture, so the pointer can be re-captured straight away.
@@ -152,7 +177,8 @@ function openPanel(content: PanelContent): void {
 }
 function contentFor(panelName: string): PanelContent | undefined {
   if (panelName === 'map') return buildMapPanel({ x: player.position.x, z: player.position.z, yaw: player.yaw });
-  return PANELS[panelName];
+  if (panelName === 'settings') return settings.panel();
+  return panelFor(panelName, getContent());
 }
 interaction.onActivate = (id) => {
   const entry = reg[id];
@@ -193,7 +219,12 @@ document.addEventListener('pointerlockchange', () => {
 });
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyH' && input.isLocked) returnToSpawn();
-  if (e.code === 'KeyM' && input.isLocked && !panel.isOpen) openPanel(contentFor('map')!);
+  if (input.isLocked && !panel.isOpen) {
+    if (e.code === 'KeyM') openPanel(contentFor('map')!);
+    else if (e.code === 'KeyR') openPanel(contentFor('records_tower')!);
+    else if (e.code === 'KeyP') openPanel(contentFor('raven_post')!);
+    else if (e.code === 'KeyO') openPanel(contentFor('settings')!);
+  }
 });
 
 let ready = false;
@@ -220,8 +251,9 @@ game.onRender((_alpha, dt) => {
   chunkRenderer.update();
   player.applyToCamera(game.camera);
   dayNight.update(dt, player.position, streamer.renderDistance);
-  sky.update(dt, player.position, dayNight.sunDir, dayNight.daylight);
+  sky.update(reducedMotion ? 0 : dt, player.position, dayNight.sunDir, dayNight.daylight);
   debug.update(game, player, streamer, metrics, hoverId);
+  hud.update(performance.now(), player.position.x, player.position.z);
   // "Ready" = the spawn area is fully meshed and has been drawn once.
   if (!ready && chunkRenderer.loadedMeshCount > 0 && ![...world.chunks.values()].some((c) => c.dirty)) {
     ready = true;
@@ -229,6 +261,7 @@ game.onRender((_alpha, dt) => {
   }
 });
 
+applySettings();
 player.applyToCamera(game.camera);
 game.start();
 

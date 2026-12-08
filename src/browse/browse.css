@@ -1,0 +1,32 @@
+/* Browse mode. Contrast: text #2a2118 on #efe3c2 is about 11:1; links #7a2e14 about 7:1; buttons white on #5d4a2d about 8:1. */
+html.browse-mode, html.browse-mode body { overflow: auto; height: auto; background: #efe3c2; }
+#browse { position: fixed; inset: 0; overflow: auto; background: #efe3c2; color: #2a2118; font: 18px/1.6 Georgia, 'Times New Roman', serif; }
+#browse a { color: #7a2e14; }
+#browse a.pc-btn { color: #fff; }
+#browse a.pc-secondary { color: #2a2118; }
+#browse :focus-visible { outline: 3px solid #1b5fbf; outline-offset: 2px; }
+.skip { position: absolute; left: 8px; top: -60px; background: #fff; color: #000; padding: 8px 12px; z-index: 5; }
+.skip:focus { top: 8px; }
+.b-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 24px; background: #3b2a14; color: #fff; }
+.b-id { display: flex; flex-direction: column; }
+#browse .b-name { color: #fff; font-size: 1.4rem; font-weight: bold; text-decoration: none; }
+.b-title { color: #e8dcb8; font-size: .95rem; }
+.b-header nav { flex: 1 1 auto; }
+.b-header ul { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; margin: 0; padding: 0; }
+#browse .b-header nav a { color: #fff; text-decoration: none; padding: 4px 2px; border-bottom: 3px solid transparent; }
+#browse .b-header nav a:hover { border-bottom-color: #c9b27a; }
+#browse .b-header nav a[aria-current='page'] { border-bottom-color: #ffd98a; font-weight: bold; }
+.b-3d { font: inherit; background: #efe3c2; color: #2a2118; border: 2px solid #c9b27a; padding: 6px 14px; cursor: pointer; }
+.b-3d:hover { background: #fff7d8; }
+.b-notice { margin: 0; padding: 10px 24px; background: #fff0a8; border-bottom: 2px solid #8a6b3e; }
+#browse-main { max-width: 960px; margin: 0 auto; padding: 24px 20px 48px; outline: none; }
+#browse-main h1 { font-size: 2.2rem; margin: .2em 0 .4em; line-height: 1.2; }
+#browse-main h2 { font-size: 1.5rem; margin-top: 1.4em; }
+#browse-main h3 { font-size: 1.2rem; }
+#browse .lead { font-size: 1.25rem; }
+.b-footer { text-align: center; padding: 20px; background: #e2d4a8; border-top: 2px solid #c9b27a; }
+#browse kbd { background: #fffdf5; border: 2px solid #2a2118; padding: 0 6px; font-family: monospace; }
+@media (max-width: 640px) { .b-header { padding: 12px 14px; } #browse { font-size: 17px; } #browse-main { padding: 16px 14px 40px; } .pc-portrait { float: none; max-width: 100%; margin: 0 0 12px; } }
+@media (prefers-reduced-motion: no-preference) { #browse { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { #browse * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+#browse #browse-main:focus-visible, #browse #browse-main:focus { outline: none; }

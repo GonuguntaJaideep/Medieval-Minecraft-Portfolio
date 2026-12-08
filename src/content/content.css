@@ -1,0 +1,33 @@
+/* Styles for rendered content. Shared by the 3D panels and Browse mode. Colours: dark brown on parchment (contrast about 11:1). */
+.pc-btn, .pc-card, .pc-fig, .pc-form { box-sizing: border-box; }
+.pc-lead { font-size: 1.1em; }
+.pc-meta { color: #5a4a30; margin: 0 0 .5em; }
+.pc-kind { color: #5a4a30; margin: .4em 0 0; font-size: .9em; text-transform: uppercase; letter-spacing: .04em; }
+.pc-note { color: #5a4a30; font-size: .9em; }
+.ph { background: #fff0a8; color: #2a2118; padding: 0 .2em; border-bottom: 1px dashed #8a6b3e; }
+.pc-cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.pc-card { border: 2px solid #8a6b3e; background: rgba(255,255,255,.35); padding: 12px; }
+.pc-card h3, .pc-card h2 { margin-top: .3em; }
+.pc-tags { list-style: none; padding: 0; margin: .4em 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pc-tags li { border: 1px solid #8a6b3e; padding: 0 8px; font-size: .9em; }
+.pc-fig { margin: 12px 0; }
+.pc-fig img, .pc-fig video { max-width: 100%; height: auto; display: block; border: 2px solid #3b2a14; background: #fff; }
+.pc-fig figcaption { color: #5a4a30; font-size: .9em; margin-top: 4px; }
+.pc-frame { aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; text-align: center; border: 2px dashed #8a6b3e; background: #e6d9b3; color: #4a3a22; padding: 8px; }
+.pc-portrait { max-width: 260px; float: right; margin: 0 0 12px 16px; }
+.pc-gallery { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.pc-section { border-top: 2px solid #c9b27a; margin-top: 18px; padding-top: 4px; }
+.pc-entry { margin-bottom: 18px; }
+.pc-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.pc-extlink { margin: 8px 0; }
+.pc-keys { padding-left: 1.2em; }
+.pc-form { display: grid; gap: 10px; max-width: 520px; }
+.pc-form label { display: grid; gap: 4px; }
+.pc-form input, .pc-form textarea { font: inherit; padding: 6px 8px; border: 2px solid #3b2a14; background: #fffdf5; color: #2a2118; }
+a.pc-btn, button.pc-btn { display: inline-block; font: inherit; color: #fff; background: #5d4a2d; border: 2px solid #3b2a14; padding: 5px 14px; cursor: pointer; text-decoration: none; }
+a.pc-btn:hover, button.pc-btn:hover, a.pc-btn:focus-visible, button.pc-btn:focus-visible { background: #7b6238; color: #ffffa0; }
+.pc-secondary { background: #efe3c2 !important; color: #2a2118 !important; }
+.pc-secondary:hover, .pc-secondary:focus-visible { background: #fff7d8 !important; }
+.pc-section a, .pc-entry a, .pc-card a:not(.pc-btn), .pc-extlink a, .pc-form + a { color: #7a2e14; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 3px solid #1b5fbf; outline-offset: 2px; }

@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "role": "[Role or position]",
+      "organisation": "[Organisation or team]",
+      "period": "[Start - End]",
+      "summary": "[One sentence about this role.]",
+      "responsibilities": ["[Responsibility 1]", "[Responsibility 2]"],
+      "achievements": ["[Achievement 1: only real, checkable achievements]"]
+    }
+  ]
+}

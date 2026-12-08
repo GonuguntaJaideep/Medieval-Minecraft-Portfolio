@@ -1,0 +1,10 @@
+export const SECTIONS: string[];
+export const MEDIA_TYPES: string[];
+export const EXHIBITIONS: string[];
+export const EXPERIMENT_KINDS: string[];
+export const FILES: string[];
+export function isPlaceholder(s: unknown): boolean;
+export function okPath(p: unknown): boolean;
+export function okUrl(u: unknown): boolean;
+export function okEmail(e: unknown): boolean;
+export function validateContent(c: unknown): { errors: string[]; placeholders: number; mediaPaths: string[] };
