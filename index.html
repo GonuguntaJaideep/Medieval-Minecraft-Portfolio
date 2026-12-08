@@ -100,6 +100,15 @@
         background: #efe3c2; color: #2a2118; width: min(560px, 92vw); max-height: 86vh; overflow: auto;
         border: 4px solid; border-color: #8a6b3e #3b2a14 #3b2a14 #8a6b3e; padding: 20px 26px; font-size: 21px; line-height: 1.4;
       }
+      #panel .card:has(.map-wrap) { width: min(980px, 96vw); }
+      #panel .map-wrap { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+      #panel #map-canvas { width: min(520px, 92vw, 62vh); height: auto; aspect-ratio: 1; image-rendering: auto; border: 3px solid #3b2a14; }
+      #panel .map-side { flex: 1; min-width: 230px; }
+      #panel .map-side p { margin: 0 0 8px; }
+      #panel .dest-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
+      #panel .dest-list button { width: 100%; text-align: left; font-size: 19px; padding: 3px 10px; }
+      #panel .dest-list .num { display: inline-block; min-width: 1.6em; color: #ffd98a; }
+      #panel .hint { font-size: 17px; color: #5a4a30; }
       #panel h2 { margin: 0 0 8px; font-size: 34px; }
       #panel .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
       #panel button {

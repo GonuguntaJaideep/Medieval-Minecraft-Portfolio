@@ -1,0 +1,494 @@
+{
+ "mode": "headed real pointer lock",
+ "loadMs": 2152.399999999907,
+ "perf": {
+  "spawn": {
+   "fpsAvg": 19.119240397411136,
+   "frameMsP95": 100,
+   "drawCalls": 58,
+   "triangles": 99376,
+   "geometries": 79,
+   "jsHeapMB": 34.876625061035156,
+   "chunks": 171
+  },
+  "square": {
+   "fpsAvg": 18.72162513064661,
+   "frameMsP95": 100,
+   "drawCalls": 48,
+   "triangles": 74480,
+   "geometries": 79,
+   "jsHeapMB": 31.616077423095703,
+   "chunks": 171
+  },
+  "dock": {
+   "fpsAvg": 18.8885357024414,
+   "frameMsP95": 100,
+   "drawCalls": 21,
+   "triangles": 31762,
+   "geometries": 80,
+   "jsHeapMB": 26.710247039794922,
+   "chunks": 172
+  },
+  "overview": {
+   "fpsAvg": 19.314030155457814,
+   "frameMsP95": 83.4000015258789,
+   "drawCalls": 65,
+   "triangles": 104892,
+   "geometries": 68,
+   "jsHeapMB": 25.363208770751953,
+   "chunks": 169
+  }
+ },
+ "results": [
+  {
+   "name": "1. Start screen shows title, Play button and controls (incl. M for the map)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "1. World loaded and meshed",
+   "pass": true,
+   "detail": "load 2.15 s"
+  },
+  {
+   "name": "1. Destination registry has the 11 expected destinations and hotspots are loaded",
+   "pass": true,
+   "detail": "11 destinations, 15 hotspot cells"
+  },
+  {
+   "name": "1. Play captures the mouse",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "2. Spawns standing on the stone road south of the square",
+   "pass": true,
+   "detail": "{\"x\":0.5,\"y\":64,\"z\":30.5,\"below\":16}"
+  },
+  {
+   "name": "2. W walks north at walking speed",
+   "pass": true,
+   "detail": "3.31 blocks"
+  },
+  {
+   "name": "2. D strafes east",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "2. Jump rises about 1.5 blocks",
+   "pass": true,
+   "detail": "+1.58"
+  },
+  {
+   "name": "2. Double-tap Space starts flight",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "2. Flight ascends above the roofs",
+   "pass": true,
+   "detail": "y=77.1"
+  },
+  {
+   "name": "2. C descends, touching ground ends flight",
+   "pass": true,
+   "detail": "y=64.0"
+  },
+  {
+   "name": "3. Walking into the map plinth climbs the half-height slab step without a jump (step-up)",
+   "pass": true,
+   "detail": "y=64.50"
+  },
+  {
+   "name": "3. The pedestal block (a full block, 0.5 above the slab) is not climbed: the visitor stops in front of it",
+   "pass": true,
+   "detail": "z=1.30"
+  },
+  {
+   "name": "3. A plaster/stone wall blocks walking (Records Tower wall, stops flush at z -12.7)",
+   "pass": true,
+   "detail": "z=-12.70"
+  },
+  {
+   "name": "3. The open door (a thin shaped block) lets the visitor walk into the Guild Hall",
+   "pass": true,
+   "detail": "z=-22.12"
+  },
+  {
+   "name": "3. Walking across the north bridge reaches the north exhibition island",
+   "pass": true,
+   "detail": "z=-66.7 y=64.00"
+  },
+  {
+   "name": "3. The bridge rail (fence) stops a visitor walking off the side",
+   "pass": true,
+   "detail": "x=14.07 y=64.00"
+  },
+  {
+   "name": "3. Falling off the world respawns at the spawn point",
+   "pass": true,
+   "detail": "x=0.5 z=30.5"
+  },
+  {
+   "name": "4. Teleport \"village_square\": lands on the registry landing point, on the ground, facing the registry yaw",
+   "pass": true,
+   "detail": "y=64.00"
+  },
+  {
+   "name": "4. \"village_square\": looking at its hotspot targets map.village and shows a prompt",
+   "pass": true,
+   "detail": "map.village"
+  },
+  {
+   "name": "4. \"village_square\": E opens its panel (\"Village map\")",
+   "pass": true,
+   "detail": "Village map"
+  },
+  {
+   "name": "4. Map: canvas drawn, one button per destination, visitor location text present",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "4. \"village_square\": Close dismisses the panel and returns control",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "4. Teleport \"home_workshop\": lands on the registry landing point, on the ground, facing the registry yaw",
+   "pass": true,
+   "detail": "y=64.00"
+  },
+  {
+   "name": "4. \"home_workshop\": looking at its hotspot targets sign.home_workshop and shows a prompt",
+   "pass": true,
+   "detail": "sign.home_workshop"
+  },
+  {
+   "name": "4. \"home_workshop\": E opens its panel (\"Home & Workshop\")",
+   "pass": true,
+   "detail": "Home & Workshop"
+  },
+  {
+   "name": "4. \"home_workshop\": Close dismisses the panel and returns control",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "4. Teleport \"guild_hall\": lands on the registry landing point, on the ground, facing the registry yaw",
+   "pass": true,
+   "detail": "y=64.00"
+  },
+  {
+   "name": "4. \"guild_hall\": looking at its hotspot targets sign.guild_hall and shows a prompt",
+   "pass": true,
+   "detail": "sign.guild_hall"
+  },
+  {
+   "name": "4. \"guild_hall\": E opens its panel (\"Guild Hall\")",
+   "pass": true,
+   "detail": "Guild Hall"
+  },
+  {
+   "name": "4. \"guild_hall\": Close dismisses the panel and returns control",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "4. Teleport \"records_tower\": lands on the registry landing point, on the ground, facing the registry yaw",
+   "pass": true,
+   "detail": "y=64.00"
+  },
+  {
+   "name": "4. \"records_tower\": looking at its hotspot targets sign.records_tower and shows a prompt",
+   "pass": true,
+   "detail": "sign.records_tower"
+  },
+  {
+   "name": "4. \"records_tower\": E opens its panel (\"Records Tower\")",
+   "pass": true,
+   "detail": "Records Tower"
+  },
+  {
+   "name": "4. \"records_tower\": Close dismisses the panel and returns control",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "4. Teleport \"raven_post\": lands on the registry landing point, on the ground, facing the registry yaw",
+   "pass": true,
+   "detail": "y=64.00"
+  },
+  {
+   "name": "4. \"raven_post\": looking at its hotspot targets sign.raven_post and shows a prompt",
+   "pass": true,
+   "detail": "sign.raven_post"
+  },
+  {
+   "name": "4. \"raven_post\": E opens its panel (\"Raven Post\")",
+   "pass": true,
+   "detail": "Raven Post"
+  },
+  {
+   "name": "4. \"raven_post\": Close dismisses the panel and returns control",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "4. Teleport \"artists_courtyard\": lands on the registry landing point, on the ground, facing the registry yaw",
+   "pass": true,
+   "detail": "y=64.00"
+  },
+  {
+   "name": "4. \"artists_courtyard\": looking at its hotspot targets sign.artists_courtyard and shows a prompt",
+   "pass": true,
+   "detail": "sign.artists_courtyard"
+  },
+  {
+   "name": "4. \"artists_courtyard\": E opens its panel (\"Artist's Courtyard\")",
+   "pass": true,
+   "detail": "Artist's Courtyard"
+  },
+  {
+   "name": "4. \"artists_courtyard\": Close dismisses the panel and returns control",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "4. Teleport \"airship_dock\": lands on the registry landing point, on the ground, facing the registry yaw",
+   "pass": true,
+   "detail": "y=64.00"
+  },
+  {
+   "name": "4. \"airship_dock\": looking at its hotspot targets sign.airship_dock and shows a prompt",
+   "pass": true,
+   "detail": "sign.airship_dock"
+  },
+  {
+   "name": "4. \"airship_dock\": E opens its panel (\"Airship Dock\")",
+   "pass": true,
+   "detail": "Airship Dock"
+  },
+  {
+   "name": "4. \"airship_dock\": Close dismisses the panel and returns control",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "4. Teleport \"exhibit_1\": lands on the registry landing point, on the ground, facing the registry yaw",
+   "pass": true,
+   "detail": "y=64.00"
+  },
+  {
+   "name": "4. \"exhibit_1\": looking at its hotspot targets sign.exhibit_1 and shows a prompt",
+   "pass": true,
+   "detail": "sign.exhibit_1"
+  },
+  {
+   "name": "4. \"exhibit_1\": E opens its panel (\"Exhibition 1\")",
+   "pass": true,
+   "detail": "Exhibition 1"
+  },
+  {
+   "name": "4. \"exhibit_1\": Close dismisses the panel and returns control",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "4. Teleport \"exhibit_2\": lands on the registry landing point, on the ground, facing the registry yaw",
+   "pass": true,
+   "detail": "y=64.00"
+  },
+  {
+   "name": "4. \"exhibit_2\": looking at its hotspot targets sign.exhibit_2 and shows a prompt",
+   "pass": true,
+   "detail": "sign.exhibit_2"
+  },
+  {
+   "name": "4. \"exhibit_2\": E opens its panel (\"Exhibition 2\")",
+   "pass": true,
+   "detail": "Exhibition 2"
+  },
+  {
+   "name": "4. \"exhibit_2\": Close dismisses the panel and returns control",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "4. Teleport \"exhibit_3\": lands on the registry landing point, on the ground, facing the registry yaw",
+   "pass": true,
+   "detail": "y=64.00"
+  },
+  {
+   "name": "4. \"exhibit_3\": looking at its hotspot targets sign.exhibit_3 and shows a prompt",
+   "pass": true,
+   "detail": "sign.exhibit_3"
+  },
+  {
+   "name": "4. \"exhibit_3\": E opens its panel (\"Exhibition 3\")",
+   "pass": true,
+   "detail": "Exhibition 3"
+  },
+  {
+   "name": "4. \"exhibit_3\": Close dismisses the panel and returns control",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "4. Teleport \"portrait_platform\": lands on the registry landing point, on the ground, facing the registry yaw",
+   "pass": true,
+   "detail": "y=64.00"
+  },
+  {
+   "name": "4. \"portrait_platform\": looking at its hotspot targets sign.portrait_platform and shows a prompt",
+   "pass": true,
+   "detail": "sign.portrait_platform"
+  },
+  {
+   "name": "4. \"portrait_platform\": E opens its panel (\"Portrait Platform\")",
+   "pass": true,
+   "detail": "Portrait Platform"
+  },
+  {
+   "name": "4. \"portrait_platform\": Close dismisses the panel and returns control",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "5. M opens the village map anywhere",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "5. Choosing a place on the map closes it and travels there",
+   "pass": true,
+   "detail": "at 10.5, 62.5"
+  },
+  {
+   "name": "5. H returns to the spawn point",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "6. Ordinary block (road under the feet) gives no target",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "6. Ordinary block (lamp post) gives no target",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "6. Ordinary block (tree trunk) gives no target",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "6. Ordinary block (guild plaster wall) gives no target",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "7. \"village_square\" landing point is reachable on foot from the spawn",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "7. \"home_workshop\" landing point is reachable on foot from the spawn",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "7. \"guild_hall\" landing point is reachable on foot from the spawn",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "7. \"records_tower\" landing point is reachable on foot from the spawn",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "7. \"raven_post\" landing point is reachable on foot from the spawn",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "7. \"artists_courtyard\" landing point is reachable on foot from the spawn",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "7. \"airship_dock\" landing point is reachable on foot from the spawn",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "7. \"exhibit_1\" landing point is reachable on foot from the spawn",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "7. \"exhibit_2\" landing point is reachable on foot from the spawn",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "7. \"exhibit_3\" landing point is reachable on foot from the spawn",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "7. \"portrait_platform\" landing point is reachable on foot from the spawn",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "7. \"home_workshop\": a visitor can walk in through the door (interior reachable)",
+   "pass": true,
+   "detail": "a roofed, reachable cell 4 blocks from the landing point"
+  },
+  {
+   "name": "7. \"guild_hall\": a visitor can walk in through the door (interior reachable)",
+   "pass": true,
+   "detail": "a roofed, reachable cell 4 blocks from the landing point"
+  },
+  {
+   "name": "7. \"records_tower\": a visitor can walk in through the door (interior reachable)",
+   "pass": true,
+   "detail": "a roofed, reachable cell 4 blocks from the landing point"
+  },
+  {
+   "name": "7. \"raven_post\": a visitor can walk in through the door (interior reachable)",
+   "pass": true,
+   "detail": "a roofed, reachable cell 4 blocks from the landing point"
+  },
+  {
+   "name": "7. \"exhibit_1\": a visitor can walk in through the door (interior reachable)",
+   "pass": true,
+   "detail": "a roofed, reachable cell 4 blocks from the landing point"
+  },
+  {
+   "name": "7. \"exhibit_2\": a visitor can walk in through the door (interior reachable)",
+   "pass": true,
+   "detail": "a roofed, reachable cell 4 blocks from the landing point"
+  },
+  {
+   "name": "7. \"exhibit_3\": a visitor can walk in through the door (interior reachable)",
+   "pass": true,
+   "detail": "a roofed, reachable cell 4 blocks from the landing point"
+  },
+  {
+   "name": "8. Metrics are collected at four viewpoints",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "9. No console or page errors during the whole run",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

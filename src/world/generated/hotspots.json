@@ -1,3 +1,17 @@
 {
- "3,65,5": "sign.welcome"
+ "0,65,0": "map.village",
+ "3,65,28": "sign.welcome",
+ "-14,65,-12": "sign.home_workshop",
+ "-15,65,-18": "sign.home_workshop",
+ "2,65,-13": "sign.guild_hall",
+ "22,65,-13": "sign.records_tower",
+ "14,65,10": "sign.raven_post",
+ "-25,65,14": "sign.artists_courtyard",
+ "-14,65,19": "sign.artists_courtyard",
+ "28,65,-2": "sign.airship_dock",
+ "-64,65,-8": "sign.exhibit_1",
+ "14,65,-61": "sign.exhibit_2",
+ "6,65,64": "sign.exhibit_3",
+ "59,66,26": "sign.portrait_platform",
+ "59,67,26": "sign.portrait_platform"
 }

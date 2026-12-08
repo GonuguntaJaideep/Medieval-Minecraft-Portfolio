@@ -28,16 +28,19 @@ Production build: `npm run build`, then `npm run preview` and open the URL it pr
 | F3 | Debug and performance numbers (FPS, draw calls, triangles, memory, load time) |
 
 ## Try this
-Spawn, walk north to the house, look at the wooden sign on the post right of the path (a prompt appears), press **E**, read the panel, press **Close** (or **Esc**), then press **H** or use **Return to spawn**.
+Spawn on the road south of the square and walk north. Press **M** for the village map (a drawn plan of every island and bridge, with a travel button for each of the 11 destinations). Read any sign with **E**. Cross a bridge on foot, or fly (double-tap **Space**). **H** returns to the spawn point.
 
 ## How the village is made
 ```
-structures/*.schem  --(npm run world)-->  src/world/generated/*.json  --> chunk arrays at run time
-        ^ made by tools/make-test-house.mjs        palette/palette.json + palette/mc-map.json decide block ids
-world/layout.json   where each structure sits and how it is rotated
-src/world/interactions.json   registered interaction ids (build fails if a hotspot uses an unregistered id)
-src/content/panels.ts         panel text (placeholder); separate from world and engine code
+tools/village-design.mjs + tools/design/*.mjs   the village as code: every building, prop and bridge, its place and rotation
+      |  writes
+      v
+structures/*.schem (+ .meta.json)   world/layout.json   world/destinations.json   src/world/interactions.json
+      |  npm run world  (palette/palette.json + palette/mc-map.json decide block ids)
+      v
+src/world/generated/*.json  -->  chunk arrays at run time (no per-block objects)
+src/content/panels.ts       panel text (placeholder); separate from world and engine code
 ```
-Commands: `npm run world` (convert), `npm test` (tool tests), `npm run build`, `npm run test:e2e` (needs Playwright and a running server; see header of `tests/e2e/slice.cjs`).
+Commands: `npm run design` (regenerate structures and layout), `npm run world` (convert to engine data), `npm run palette` (regenerate block shapes), `npm test` (tool tests), `npm run build`, `npm run test:e2e` (needs Playwright and a running server; see the header of `tests/e2e/village.cjs`).
 
-See `docs/SLICE-REPORT.md` for measurements, tests and known issues, and `ASSETS/LEDGER.csv` for asset provenance.
+See `docs/VILLAGE-REPORT.md` for the village stage (measurements, tests, known issues, differences from the architecture), `docs/SLICE-REPORT.md` for the earlier slice, and `ASSETS/LEDGER.csv` for asset provenance.

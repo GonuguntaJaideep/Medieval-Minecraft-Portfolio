@@ -12,7 +12,7 @@ const CONTROLS_HTML = `
     <b>Controls</b><br>
     WASD move · Mouse look · Space jump · Shift sprint<br>
     Double-tap Space or F: toggle flight · Space up · C down<br>
-    E: use what you are looking at · H: return to spawn<br>
+    E: use what you are looking at · M: village map · H: return to spawn<br>
     Esc pause · F3 debug and performance info
   </div>`;
 
@@ -34,7 +34,7 @@ export class Menu {
     this.root.innerHTML = `
       <div class="panel" id="m-start">
         <h1>Medieval Village</h1>
-        <div class="byline">Portfolio · first vertical slice</div>
+        <div class="byline">Portfolio · floating village</div>
         <button id="m-play">Play</button>
         ${CONTROLS_HTML}
         <div class="credit">Engine based on <a href="https://github.com/zimkk/mynecraft" target="_blank" rel="noopener">Mynecraft</a> by Hassan Nazir (MIT) · build ${__BUILD__}</div>

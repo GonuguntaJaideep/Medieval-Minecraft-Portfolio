@@ -115,6 +115,61 @@ function emitBox(
   }
 }
 
+/** Atlas UV of a point on a face, from its absolute position inside the block (0..1). Matches FACES above. */
+function faceUV(f: number, x: number, y: number, z: number): [number, number] {
+  switch (f) {
+    case 0: return [z, y];
+    case 1: return [1 - z, y];
+    case 2: return [x, 1 - z];
+    case 3: return [1 - x, z];
+    case 4: return [1 - x, y];
+    default: return [x, y];
+  }
+}
+
+/**
+ * Emit the boxes of a shaped block (stairs, slabs, doors, panes, props). A box face that lies on the cell
+ * boundary is skipped when the neighbour is an opaque cube; every other face is drawn.
+ */
+function emitModel(
+  buf: GeoBuffers, chunk: Chunk, world: ChunkManager, x: number, y: number, z: number,
+  boxes: ReadonlyArray<readonly number[]>, tiles: BlockDefTiles, tileW: number, tileH: number,
+): void {
+  const baseX = chunk.cx * CHUNK_SIZE;
+  const baseZ = chunk.cz * CHUNK_SIZE;
+  const [ownSky, ownBlk] = lightAt(world, baseX + x, y, baseZ + z);
+  for (const b of boxes) {
+    for (let f = 0; f < 6; f++) {
+      const face = FACES[f];
+      const onEdge = f === 0 ? b[0] === 0 : f === 1 ? b[3] === 1 : f === 2 ? b[1] === 0 : f === 3 ? b[4] === 1 : f === 4 ? b[2] === 0 : b[5] === 1;
+      let sky = ownSky, blk = ownBlk;
+      if (onEdge) {
+        const nx = x + face.dir[0], ny = y + face.dir[1], nz = z + face.dir[2];
+        const nb = world.getBlock(baseX + nx, ny, baseZ + nz);
+        if (isOpaque(nb)) continue;
+        [sky, blk] = lightAt(world, baseX + nx, ny, baseZ + nz);
+      }
+      const tile = tiles[f];
+      const tu = (tile % ATLAS_COLS) * tileW;
+      const tv = 1 - tileH - Math.floor(tile / ATLAS_COLS) * tileH;
+      const vertBase = buf.positions.length / 3;
+      const s = face.shade;
+      for (const c of face.corners) {
+        const px = c.pos[0] ? b[3] : b[0];
+        const py = c.pos[1] ? b[4] : b[1];
+        const pz = c.pos[2] ? b[5] : b[2];
+        const [u, v] = faceUV(f, px, py, pz);
+        buf.positions.push(x + px, y + py, z + pz);
+        buf.normals.push(face.dir[0], face.dir[1], face.dir[2]);
+        buf.uvs.push(tu + u * tileW, tv + v * tileH);
+        buf.lights.push((sky / 15) * s, (blk / 15) * s);
+      }
+      buf.indices.push(vertBase, vertBase + 1, vertBase + 2, vertBase + 2, vertBase + 1, vertBase + 3);
+    }
+  }
+}
+type BlockDefTiles = ReturnType<typeof blockDef>['tiles'];
+
 /** Should `block`'s face touching `neighbor` be drawn? */
 function faceVisible(block: number, neighbor: number): boolean {
   if (isOpaque(neighbor)) return false;
@@ -175,6 +230,11 @@ export function meshChunk(chunk: Chunk, world: ChunkManager): ChunkMeshData {
         }
 
         const buf = def.transparent ? transparent : opaque;
+
+        if (def.boxes) {
+          emitModel(buf, chunk, world, x, y, z, def.boxes, def.tiles, tileW, tileH);
+          continue;
+        }
 
         for (let f = 0; f < 6; f++) {
           const face = FACES[f];

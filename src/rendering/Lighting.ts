@@ -1,14 +1,10 @@
 import { Chunk, CHUNK_SIZE, CHUNK_HEIGHT } from '../world/Chunk';
 import { ChunkManager } from '../world/ChunkManager';
-import { isOpaque } from '../world/BlockRegistry';
+import { isOpaque, lightEmission } from '../world/BlockRegistry';
 
 const CELLS = CHUNK_SIZE * CHUNK_HEIGHT * CHUNK_SIZE;
 export const TORCH_LIGHT = 14;
 
-/** Per-block-id light emission level (0 = doesn't emit). Neither Grass nor
- *  Stone emits light; the table and block-light pass are kept so emissive
- *  blocks can be added back by registering them here. */
-const LIGHT_EMITTERS: Record<number, number> = {};
 
 // Scratch BFS queue (chunk-local cell indices), reused across computations.
 const queue = new Int32Array(CELLS);
@@ -58,7 +54,7 @@ export function computeChunkLight(chunk: Chunk): void {
   // --- Block light: torches, lava, glowstone, redstone torches/lamps ---
   qLen = 0;
   for (let idx = 0; idx < CELLS; idx++) {
-    const level = LIGHT_EMITTERS[blocks[idx]];
+    const level = lightEmission(blocks[idx]);
     if (level) {
       blk[idx] = level;
       queue[qLen++] = idx;
