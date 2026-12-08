@@ -1,0 +1,4 @@
+{
+  "_comment": "Registered interaction ids. world-build fails if a hotspot uses an id that is not listed here. 'panel' names an entry in src/content/panels.ts.",
+  "sign.welcome": { "title": "Welcome sign", "prompt": "Read the sign", "panel": "welcome" }
+}

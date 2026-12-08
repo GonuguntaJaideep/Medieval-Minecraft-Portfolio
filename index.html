@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Medieval Village Portfolio</title>
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --mc-font: 'VT323', 'Consolas', monospace;
+        --mc-panel: #c6c6c6;       /* raised gray panel */
+        --mc-slot: #8b8b8b;        /* recessed slot fill */
+        --mc-slot-dark: #373737;
+      }
+      html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: #000; }
+      #app { width: 100%; height: 100%; }
+      canvas { display: block; }
+
+      .hud { position: fixed; font-family: var(--mc-font); color: #fff; user-select: none; pointer-events: none; }
+      #debug {
+        top: 6px; left: 6px; font-size: 17px; line-height: 1.35;
+        background: rgba(0,0,0,0.55); padding: 6px 8px;
+      }
+
+      /* ---- Crosshair ---- */
+      #crosshair {
+        position: fixed; top: 50%; left: 50%; width: 18px; height: 18px;
+        transform: translate(-50%, -50%); pointer-events: none; mix-blend-mode: difference;
+      }
+      #crosshair::before, #crosshair::after { content: ''; position: absolute; background: #fff; }
+      #crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
+      #crosshair::after { top: 8px; left: 0; width: 18px; height: 2px; }
+
+      /* ---- Hotbar (two block slots) ---- */
+      .slot {
+        position: relative; box-sizing: border-box; background: var(--mc-slot);
+        border: 2px solid; border-color: var(--mc-slot-dark) #ffffff #ffffff var(--mc-slot-dark);
+        display: flex; align-items: center; justify-content: center; image-rendering: pixelated;
+      }
+      .slot img { width: 32px; height: 32px; image-rendering: pixelated; pointer-events: none; }
+      .slot .num {
+        position: absolute; left: 2px; top: -2px; font-family: var(--mc-font);
+        font-size: 16px; color: #fff; text-shadow: 1px 1px 0 #000; pointer-events: none;
+      }
+      #hotbar {
+        position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%);
+        display: flex; gap: 2px; padding: 3px; background: var(--mc-panel);
+        border: 3px solid; border-color: #fff #555 #555 #fff; user-select: none; pointer-events: none;
+      }
+      #hotbar .slot { width: 46px; height: 46px; }
+      #hotbar .slot.active { box-shadow: 0 0 0 2px #f4f4f4, 0 0 0 4px #2a2a2a; z-index: 2; }
+
+      /* selected block name pop */
+      #block-name {
+        position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
+        font-family: var(--mc-font); font-size: 22px; color: #fff; text-shadow: 2px 2px 0 #000;
+        opacity: 0; transition: opacity 0.4s; pointer-events: none; user-select: none;
+      }
+
+      /* ---- Start / pause screens ---- */
+      #menu {
+        position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+        background: rgba(0, 0, 0, 0.45); font-family: var(--mc-font); z-index: 10;
+      }
+      #menu .panel {
+        background: rgba(22, 20, 18, 0.92); border: 4px solid; border-color: #6b6256 #2a2620 #2a2620 #6b6256;
+        padding: 20px 24px; width: 366px; display: flex; flex-direction: column; gap: 10px;
+      }
+      #menu h1 { margin: 0; font-size: 42px; color: #fff; text-shadow: 3px 3px 0 #3a3a3a; text-align: center; letter-spacing: 1px; }
+      #menu .byline { margin: 0 0 8px; font-size: 18px; color: #b8b29c; text-shadow: 2px 2px 0 #1f1f1f; text-align: center; }
+      #menu button {
+        font-family: var(--mc-font); font-size: 22px; color: #e8e8e8; text-shadow: 2px 2px 0 #1f1f1f;
+        background: #6b6b6b; border: 2px solid; border-color: #fff #000 #000 #fff; padding: 6px 10px; cursor: pointer;
+      }
+      #menu button:hover { background: #73839a; color: #ffffa0; }
+      #menu button.danger { background: #8a4b3a; }
+      #menu button.danger:hover { background: #a05a45; color: #ffffa0; }
+      #menu .controls { font-size: 17px; color: #bdbdbd; line-height: 1.5; text-align: center; text-shadow: 1px 1px 0 #000; margin-top: 6px; }
+      #menu .credit { font-size: 15px; color: #8d877a; text-align: center; }
+      #menu .credit a { color: #b8b29c; }
+
+      #continue-hint {
+        left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 28px;
+        background: rgba(20, 18, 14, 0.75); padding: 8px 18px; border: 2px solid #c9b27a; text-shadow: 2px 2px 0 #000;
+      }
+      /* ---- Interaction prompt + HTML panel ---- */
+      #prompt {
+        left: 50%; top: 56%; transform: translateX(-50%); font-size: 24px;
+        background: rgba(20, 18, 14, 0.75); padding: 6px 14px; border: 2px solid #c9b27a; text-shadow: 2px 2px 0 #000;
+      }
+      kbd { font-family: inherit; background: #e8dcb8; color: #2a2118; padding: 0 7px; border: 2px solid #2a2118; text-shadow: none; }
+      #panel {
+        position: fixed; inset: 0; z-index: 20; align-items: center; justify-content: center;
+        background: rgba(0, 0, 0, 0.55); font-family: var(--mc-font);
+      }
+      #panel .card {
+        background: #efe3c2; color: #2a2118; width: min(560px, 92vw); max-height: 86vh; overflow: auto;
+        border: 4px solid; border-color: #8a6b3e #3b2a14 #3b2a14 #8a6b3e; padding: 20px 26px; font-size: 21px; line-height: 1.4;
+      }
+      #panel h2 { margin: 0 0 8px; font-size: 34px; }
+      #panel .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
+      #panel button {
+        font-family: var(--mc-font); font-size: 21px; color: #fff; background: #5d4a2d; cursor: pointer;
+        border: 2px solid; border-color: #c9b27a #2a2118 #2a2118 #c9b27a; padding: 5px 14px;
+      }
+      #panel button:hover, #panel button:focus-visible { background: #7b6238; color: #ffffa0; outline: none; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="crosshair"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

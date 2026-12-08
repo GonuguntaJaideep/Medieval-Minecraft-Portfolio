@@ -1,0 +1,23 @@
+{
+  "_comment": "Minecraft block names found in our own .schem files -> engine block keys. Anything not listed fails the build (never silently substituted). 'fallback' entries are deliberate, reported substitutions for shapes the engine does not render yet.",
+  "blocks": {
+    "minecraft:air": "air",
+    "minecraft:cave_air": "air",
+    "minecraft:grass_block": "grass",
+    "minecraft:dirt": "dirt",
+    "minecraft:stone": "stone",
+    "minecraft:cobblestone": "cobble",
+    "minecraft:stone_bricks": "cobble",
+    "minecraft:spruce_planks": "planks",
+    "minecraft:dark_oak_planks": "dark_planks",
+    "minecraft:glass": "glass",
+    "minecraft:glass_pane": { "fallback": "glass", "warn": "glass pane rendered as a full glass cube" },
+    "minecraft:white_concrete": "plaster",
+    "minecraft:spruce_sign": "sign",
+    "minecraft:red_terracotta": "roof",
+    "minecraft:spruce_log": { "axis": { "y": "log_y", "x": "log_x", "z": "log_z" } },
+    "minecraft:spruce_stairs": { "fallback": "roof", "warn": "stairs rendered as a full cube (corner/half shapes not supported yet)" },
+    "minecraft:spruce_slab": { "fallback": "dark_planks", "warn": "slab rendered as a full cube" },
+    "minecraft:spruce_door": { "fallback": "door", "warn": "door rendered as a closed full cube" }
+  }
+}
