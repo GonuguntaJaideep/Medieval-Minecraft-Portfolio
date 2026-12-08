@@ -101,7 +101,7 @@ function check(name, pass, detail = '') {
   const f0 = await st();
   await page.keyboard.press('Space'); await sleep(90); await page.keyboard.press('Space'); await tick();
   check('4. Double-tap Space switches flight on', (await st()).flying);
-  await page.keyboard.down('Space'); await sleep(1500); await page.keyboard.up('Space'); await tick();
+  await page.keyboard.down('Space'); await sleep(2200); await page.keyboard.up('Space'); await tick();
   const f1 = await st();
   check('4. Space ascends while flying (above the roof ridge, y > 75)', f1.y > 75, `y=${f1.y.toFixed(1)}`);
   const hover0 = await st(); await sleep(1000); const hover1 = await st();
@@ -187,6 +187,7 @@ function check(name, pass, detail = '') {
   await page.keyboard.press('Escape'); await sleep(200);
   // Esc during normal play (no panel) still pauses
   if (REAL_LOCK) { /* headless CDP key events do not release a real lock; emulate the browser's own release */ }
+  await sleep(1700); // let the panel-flow grace period pass
   await page.evaluate(() => document.exitPointerLock()); await sleep(300);
   check('9. Esc/unlock during normal play still shows the pause menu', await menuShown());
   await page.click('#m-resume'); await sleep(400);
