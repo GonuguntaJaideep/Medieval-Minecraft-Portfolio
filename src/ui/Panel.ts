@@ -44,9 +44,14 @@ export class Panel {
     this.root.querySelector('#panel-spawn')!.addEventListener('click', () => {
       this.close(true, true);
     });
+    // Capture phase: Esc belongs to the panel while it is open.
     window.addEventListener('keydown', (e) => {
-      if (this.openFlag && e.code === 'Escape') { e.preventDefault(); this.close(false); }
-    });
+      if (this.openFlag && (e.code === 'Escape' || e.key === 'Escape')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        this.close(false);
+      }
+    }, true);
   }
 
   get isOpen(): boolean {

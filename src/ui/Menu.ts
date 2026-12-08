@@ -1,3 +1,5 @@
+declare const __BUILD__: string;
+
 export interface MenuCallbacks {
   /** Play / Resume: capture the mouse and continue. */
   play: () => void;
@@ -35,7 +37,7 @@ export class Menu {
         <div class="byline">Portfolio · first vertical slice</div>
         <button id="m-play">Play</button>
         ${CONTROLS_HTML}
-        <div class="credit">Engine based on <a href="https://github.com/zimkk/mynecraft" target="_blank" rel="noopener">Mynecraft</a> by Hassan Nazir (MIT)</div>
+        <div class="credit">Engine based on <a href="https://github.com/zimkk/mynecraft" target="_blank" rel="noopener">Mynecraft</a> by Hassan Nazir (MIT) · build ${__BUILD__}</div>
       </div>
       <div class="panel" id="m-pause" style="display:none">
         <h1>Paused</h1>

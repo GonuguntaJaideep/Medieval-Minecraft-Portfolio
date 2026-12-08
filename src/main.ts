@@ -103,9 +103,11 @@ const interaction = new Interaction(game.scene, world, player);
 const debug = new DebugOverlay(document.body);
 const reg = interactions as unknown as Record<string, { title: string; prompt: string; panel: string }>;
 
+let panelEventAt = -1e9;
 const panel = new Panel(document.body, {
   onReturnToSpawn: returnToSpawn,
   onClose: (viaButton) => {
+    panelEventAt = performance.now();
     // A click is a user gesture, so the pointer can be re-captured straight away.
     // After Esc it cannot; fall back to the pause screen.
     if (viaButton) {
@@ -133,6 +135,7 @@ interaction.onActivate = (id) => {
   const entry = reg[id];
   const content = entry && PANELS[entry.panel];
   if (!content) { console.error(`interaction "${id}" has no panel content`); return; }
+  panelEventAt = performance.now();
   panel.open(content);
   interaction.clear();
   input.unlock(); // frees the mouse; the world is paused while the pointer is free
@@ -149,7 +152,7 @@ document.addEventListener('pointerlockchange', () => {
     menu.started = true;
     menu.visible = false;
     setContinueHint(false);
-  } else if (!panel.isOpen && continueHint.style.display === 'none') {
+  } else if (!panel.isOpen && continueHint.style.display === 'none' && performance.now() - panelEventAt > 1500) {
     menu.visible = true;
   }
 });
