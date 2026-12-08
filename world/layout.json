@@ -1,0 +1,8 @@
+{
+  "_comment": "Where structures go on the island. 'at' = world position of the structure's min corner. rotate = 0|90|180|270 (clockwise from above).",
+  "island": { "surfaceY": 63, "radius": 17 },
+  "spawn": { "x": 0.5, "y": 64, "z": 11.5, "yaw": 0 },
+  "placements": [
+    { "structure": "test-house", "at": [-6, 63, -9], "rotate": 0 }
+  ]
+}

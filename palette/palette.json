@@ -1,0 +1,22 @@
+{
+  "_comment": "Single source of truth for block ids. Read by the engine (src/world/BlockRegistry.ts) and by tools/*. Ids are append-only: never renumber, they are stored in generated world data. Tile names resolve to atlas slots in src/world/BlockRegistry.ts (Tile).",
+  "blocks": [
+    { "id": 0,  "key": "air",         "name": "Air",          "solid": false, "transparent": true },
+    { "id": 1,  "key": "grass",       "name": "Grass",        "solid": true,  "transparent": false, "tiles": { "top": "grass_top", "bottom": "dirt", "side": "grass_side" } },
+    { "id": 2,  "key": "dirt",        "name": "Dirt",         "solid": true,  "transparent": false, "tiles": "dirt" },
+    { "id": 3,  "key": "stone",       "name": "Stone",        "solid": true,  "transparent": false, "tiles": "stone" },
+    { "id": 4,  "key": "cobble",      "name": "Cobblestone",  "solid": true,  "transparent": false, "tiles": "cobble" },
+    { "id": 5,  "key": "planks",      "name": "Planks",       "solid": true,  "transparent": false, "tiles": "planks" },
+    { "id": 6,  "key": "dark_planks", "name": "Dark planks",  "solid": true,  "transparent": false, "tiles": "dark_planks" },
+    { "id": 7,  "key": "log_y",       "name": "Log (upright)","solid": true,  "transparent": false, "tiles": { "top": "log_end", "bottom": "log_end", "side": "log_side" } },
+    { "id": 8,  "key": "log_x",       "name": "Log (east-west)","solid": true,"transparent": false, "tiles": ["log_end", "log_end", "log_side", "log_side", "log_side", "log_side"] },
+    { "id": 9,  "key": "log_z",       "name": "Log (north-south)","solid": true,"transparent": false, "tiles": ["log_side", "log_side", "log_side", "log_side", "log_end", "log_end"] },
+    { "id": 10, "key": "glass",       "name": "Glass",        "solid": true,  "transparent": true,  "tiles": "glass" },
+    { "id": 11, "key": "plaster",     "name": "Plaster",      "solid": true,  "transparent": false, "tiles": "plaster" },
+    { "id": 12, "key": "sign",        "name": "Sign board",   "solid": true,  "transparent": false, "tiles": { "top": "planks", "bottom": "planks", "side": "sign" } },
+    { "id": 13, "key": "door",        "name": "Door",         "solid": true,  "transparent": false, "tiles": "door" },
+    { "id": 14, "key": "roof",        "name": "Roof tiles",   "solid": true,  "transparent": false, "tiles": "roof" }
+  ],
+  "_rotation": "Axis blocks swap on a 90 degree turn: log_x <-> log_z.",
+  "axisPairs": { "log_x": "log_z", "log_z": "log_x" }
+}

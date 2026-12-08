@@ -1,0 +1,46 @@
+{
+  "note": "timings are from the machine that ran the build; they are not browser or old-hardware numbers",
+  "node": "v22.23.5",
+  "conversionMs": 2.9,
+  "totalBuildMs": 3.92,
+  "structures": [
+    {
+      "id": "test-house",
+      "schemVersion": 2,
+      "size": [
+        13,
+        12,
+        15
+      ],
+      "paletteEntries": 14,
+      "nonAirBlocks": 506,
+      "rotate": 0,
+      "at": [
+        -6,
+        63,
+        -9
+      ]
+    }
+  ],
+  "volume": {
+    "origin": [
+      -6,
+      63,
+      -9
+    ],
+    "size": [
+      13,
+      12,
+      15
+    ],
+    "cells": 2340,
+    "nonAir": 506
+  },
+  "hotspotCells": 1,
+  "warnings": [
+    "test-house: minecraft:spruce_door: door rendered as a closed full cube",
+    "test-house: minecraft:spruce_stairs: stairs rendered as a full cube (corner/half shapes not supported yet)",
+    "test-house: minecraft:spruce_slab: slab rendered as a full cube"
+  ],
+  "errors": []
+}

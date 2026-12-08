@@ -1,0 +1,262 @@
+{
+  "mode": "headless-shim",
+  "load": 1205.5,
+  "spawn": {
+    "loadMs": 1205.5,
+    "fpsAvg": 37.65840023116739,
+    "fpsMin": 20,
+    "frameMsP95": 33.400001525878906,
+    "frames": 600,
+    "drawCalls": 17,
+    "triangles": 8008,
+    "geometries": 15,
+    "textures": 3,
+    "jsHeapMB": 13.637542724609375,
+    "schematicConversionMs": 2.78
+  },
+  "aerial": {
+    "loadMs": 1205.5,
+    "fpsAvg": 45.39917130971973,
+    "fpsMin": 20,
+    "frameMsP95": 33.400001525878906,
+    "frames": 600,
+    "drawCalls": 17,
+    "triangles": 8008,
+    "geometries": 15,
+    "textures": 3,
+    "jsHeapMB": 13.637542724609375,
+    "schematicConversionMs": 2.78
+  },
+  "results": [
+    {
+      "name": "1. Site loads: start screen with title, Play button and controls",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1. World is loaded and meshed (island chunks present)",
+      "pass": true,
+      "detail": "load 1.21 s"
+    },
+    {
+      "name": "1. Hotspot table has exactly the registered sign (1 cell)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1. Play captures the mouse and hides the menu",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "2. Spawns standing on the island, at the spawn point",
+      "pass": true,
+      "detail": "{\"x\":0.5,\"y\":64,\"z\":11.5}"
+    },
+    {
+      "name": "2. Block under the feet is grass",
+      "pass": true,
+      "detail": "id 1"
+    },
+    {
+      "name": "2. Spawn faces north, toward the house",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3. W walks forward (north, -Z) at about walking speed",
+      "pass": true,
+      "detail": "moved 3.37 blocks"
+    },
+    {
+      "name": "3. D strafes right (east, +X)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3. Mouse look turns the camera",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3. Jump rises about 1.5 blocks and lands again",
+      "pass": true,
+      "detail": "peak +1.58"
+    },
+    {
+      "name": "3. Solid wall blocks walking (stops flush: wall face x=-4, player half-width 0.3)",
+      "pass": true,
+      "detail": "x=-4.30"
+    },
+    {
+      "name": "3. Glass window blocks walking too",
+      "pass": true,
+      "detail": "x=-4.30"
+    },
+    {
+      "name": "4. Double-tap Space switches flight on",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "4. Space ascends while flying (above the roof ridge, y > 75)",
+      "pass": true,
+      "detail": "y=76.8"
+    },
+    {
+      "name": "4. No gravity while flying (holds altitude)",
+      "pass": true,
+      "detail": "drift 0.19"
+    },
+    {
+      "name": "4. Flying is faster than walking",
+      "pass": true,
+      "detail": "10.2 blocks/s"
+    },
+    {
+      "name": "4. C descends and touching the ground ends flight",
+      "pass": true,
+      "detail": "y=64.0"
+    },
+    {
+      "name": "4. F also toggles flight",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "5. Walking toward the house/sign gets close to it",
+      "pass": true,
+      "detail": "distance to sign 1.8"
+    },
+    {
+      "name": "6. Not looking at the sign: no target, no prompt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "6. Looking at the sign targets sign.welcome",
+      "pass": true,
+      "detail": "sign.welcome"
+    },
+    {
+      "name": "6. Prompt \"E  Read the sign\" is visible",
+      "pass": true,
+      "detail": "E Read the sign"
+    },
+    {
+      "name": "6. Ordinary block (grass ground) does not trigger",
+      "pass": true,
+      "detail": "target=null"
+    },
+    {
+      "name": "6. Ordinary block (house plaster wall) does not trigger",
+      "pass": true,
+      "detail": "target=null"
+    },
+    {
+      "name": "6. Ordinary block (door) does not trigger",
+      "pass": true,
+      "detail": "target=null"
+    },
+    {
+      "name": "6. Ordinary block (window glass) does not trigger",
+      "pass": true,
+      "detail": "target=null"
+    },
+    {
+      "name": "6. Ordinary block (sign post (log under the sign)) does not trigger",
+      "pass": true,
+      "detail": "target=null"
+    },
+    {
+      "name": "6. Ordinary block (cobble path) does not trigger",
+      "pass": true,
+      "detail": "target=null"
+    },
+    {
+      "name": "6. Ordinary block (roof) does not trigger",
+      "pass": true,
+      "detail": "target=null"
+    },
+    {
+      "name": "6. Sign out of reach (12 blocks) does not trigger",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "7. E opens the HTML panel",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "7. Pointer is released and the pause menu is NOT shown behind the panel",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "7. World is paused while the panel is open (W does nothing)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "8. Panel has a title, body text and actions",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "8. Panel is an accessible dialog with focus inside",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "9. Close button hides the panel and returns control (pointer captured)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "9. Movement works again after closing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "9. The sign can be opened again",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "9. Esc dismisses the panel (then the pause screen shows)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "9. Resume from the pause screen recaptures the mouse",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "10. H returns to spawn (position, facing, flight off)",
+      "pass": true,
+      "detail": "{\"x\":0.5,\"y\":64,\"z\":11.5}"
+    },
+    {
+      "name": "10. Panel \"Return to spawn\" button closes the panel and returns to spawn",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "10. Falling into the void respawns at spawn",
+      "pass": true,
+      "detail": "{\"x\":0.5,\"y\":64,\"z\":11.5}"
+    },
+    {
+      "name": "10. Pause screen \"Return to spawn\" works",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "No console or page errors during the whole run",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

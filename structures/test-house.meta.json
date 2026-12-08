@@ -1,0 +1,8 @@
+{
+  "id": "test-house",
+  "description": "First vertical-slice house. Door faces +Z (south). Origin = min corner of the bounding box.",
+  "entrance": { "cell": [6, 1, 12], "facing": "south" },
+  "hotspots": [
+    { "id": "sign.welcome", "cells": [[9, 2, 14]] }
+  ]
+}

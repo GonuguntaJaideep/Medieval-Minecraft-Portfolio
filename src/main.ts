@@ -1,0 +1,190 @@
+import * as THREE from 'three';
+import { Game } from './core/Game';
+import { Input } from './core/Input';
+import { Metrics } from './core/Metrics';
+import { ChunkManager } from './world/ChunkManager';
+import { ChunkStreamer } from './world/ChunkStreamer';
+import { isCollidable } from './world/BlockRegistry';
+import { IslandGenerator, SPAWN_POINT, SPAWN_YAW, VOID_Y } from './terrain/IslandGenerator';
+import { buildAtlasTexture } from './rendering/TextureAtlas';
+import { ChunkRenderer } from './rendering/ChunkRenderer';
+import { DayNightCycle } from './rendering/DayNightCycle';
+import { Sky } from './rendering/Sky';
+import { Player } from './player/Player';
+import { Interaction } from './player/Interaction';
+import { DebugOverlay } from './ui/DebugOverlay';
+import { Menu } from './ui/Menu';
+import { Panel } from './ui/Panel';
+import { PANELS } from './content/panels';
+import interactions from './world/interactions.json';
+
+/** Chunks streamed around the player (the island is only a few chunks wide). */
+const RENDER_DISTANCE = 5;
+
+const app = document.getElementById('app')!;
+const game = new Game(app);
+const input = new Input(game.renderer.domElement);
+// The start/pause overlay owns clicks while it is shown; only its buttons capture the mouse.
+input.lockEnabled = false;
+const metrics = new Metrics(game.renderer);
+
+// Lights + sky. The day/night cycle is frozen at a fixed morning time.
+const sun = new THREE.DirectionalLight(0xffffff, 1.8);
+game.scene.add(sun);
+game.scene.add(sun.target);
+const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+game.scene.add(ambient);
+const dayNight = new DayNightCycle(game.scene, sun, ambient);
+dayNight.time = 0.4;
+dayNight.paused = true;
+const sky = new Sky(game.scene);
+
+// World = deterministic island + pre-converted structures, stored as ordinary chunks.
+const world = new ChunkManager();
+const atlas = buildAtlasTexture();
+const chunkRenderer = new ChunkRenderer(game.scene, world, atlas);
+dayNight.chunkUniforms = chunkRenderer.uniforms;
+const streamer = new ChunkStreamer(world, new IslandGenerator(), chunkRenderer, RENDER_DISTANCE);
+
+const spawnPoint = new THREE.Vector3(SPAWN_POINT.x, SPAWN_POINT.y, SPAWN_POINT.z);
+const player = new Player(world);
+
+/** Would the player's AABB at feet position `p` overlap any solid block? */
+function blockedAt(p: THREE.Vector3): boolean {
+  const half = 0.3;
+  for (let by = Math.floor(p.y); by <= Math.floor(p.y + 1.8 - 1e-7); by++) {
+    for (let bz = Math.floor(p.z - half); bz <= Math.floor(p.z + half - 1e-7); bz++) {
+      for (let bx = Math.floor(p.x - half); bx <= Math.floor(p.x + half - 1e-7); bx++) {
+        if (isCollidable(world.getBlock(bx, by, bz))) return true;
+      }
+    }
+  }
+  return false;
+}
+
+/** Spawn point, raised above anything that might occupy it. */
+function safeSpawn(): THREE.Vector3 {
+  const p = spawnPoint.clone();
+  while (blockedAt(p) && p.y < 126) p.y += 1;
+  return p;
+}
+
+/** Return to the spawn point, facing the village, with all motion cleared. */
+function returnToSpawn(): void {
+  player.respawn(safeSpawn());
+  player.yaw = SPAWN_YAW;
+  player.pitch = 0;
+}
+
+// Pre-generate around the spawn point (synchronously) so the first frame already has an island.
+streamer.pregenerate(spawnPoint.x, spawnPoint.z);
+returnToSpawn();
+
+// HUD: interaction prompt, panel, debug overlay
+const prompt = document.createElement('div');
+prompt.id = 'prompt';
+prompt.className = 'hud';
+prompt.style.display = 'none';
+document.body.appendChild(prompt);
+
+const interaction = new Interaction(game.scene, world, player);
+const debug = new DebugOverlay(document.body);
+const reg = interactions as unknown as Record<string, { title: string; prompt: string; panel: string }>;
+
+const panel = new Panel(document.body, {
+  onReturnToSpawn: returnToSpawn,
+  onClose: (viaButton) => {
+    // A click is a user gesture, so the pointer can be re-captured straight away.
+    // After Esc it cannot; fall back to the pause screen.
+    if (viaButton) input.requestLock(() => { menu.visible = true; });
+    else menu.visible = true;
+  },
+});
+
+interaction.onHover = (id) => {
+  if (id && reg[id]) {
+    prompt.innerHTML = `<kbd>E</kbd> ${reg[id].prompt}`;
+    prompt.style.display = 'block';
+  } else {
+    prompt.style.display = 'none';
+  }
+  hoverId = id;
+};
+let hoverId: string | null = null;
+
+interaction.onActivate = (id) => {
+  const entry = reg[id];
+  const content = entry && PANELS[entry.panel];
+  if (!content) { console.error(`interaction "${id}" has no panel content`); return; }
+  panel.open(content);
+  interaction.clear();
+  input.unlock(); // frees the mouse; the world is paused while the pointer is free
+};
+
+// Start / pause screens. Esc releases pointer lock (browser default) → pause.
+const menu = new Menu(document.body, {
+  play: () => input.requestLock(() => { menu.visible = true; }),
+  returnToSpawn,
+});
+menu.visible = true;
+document.addEventListener('pointerlockchange', () => {
+  if (input.isLocked) {
+    menu.started = true;
+    menu.visible = false;
+  } else if (!panel.isOpen) {
+    menu.visible = true;
+  }
+});
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyH' && input.isLocked) returnToSpawn();
+});
+
+let ready = false;
+game.onUpdate((dt) => {
+  // Paused while the pointer is free; drop input buffered during the pause.
+  if (!input.isLocked) {
+    input.clearTransient();
+    return;
+  }
+
+  player.update(dt, input);
+  interaction.update(input);
+
+  // Fell off the island: back to spawn.
+  if (player.position.y < VOID_Y) returnToSpawn();
+
+  // One-shot input is consumed per fixed tick (the loop can tick twice per frame).
+  input.endFrame();
+});
+
+game.onRender((_alpha, dt) => {
+  metrics.frame(dt);
+  streamer.update(player.position.x, player.position.z);
+  chunkRenderer.update();
+  player.applyToCamera(game.camera);
+  dayNight.update(dt, player.position, streamer.renderDistance);
+  sky.update(dt, player.position, dayNight.sunDir, dayNight.daylight);
+  debug.update(game, player, streamer, metrics, hoverId);
+  // "Ready" = the spawn area is fully meshed and has been drawn once.
+  if (!ready && chunkRenderer.loadedMeshCount > 0 && ![...world.chunks.values()].some((c) => c.dirty)) {
+    ready = true;
+    requestAnimationFrame(() => { metrics.markReady(); metrics.resetSamples(); });
+  }
+});
+
+player.applyToCamera(game.camera);
+game.start();
+
+// Console/dev hook for debugging and automated QA.
+(window as unknown as Record<string, unknown>).vox = {
+  getBlock: (x: number, y: number, z: number) => world.getBlock(x, y, z),
+  respawn: returnToSpawn,
+  metrics: () => metrics.snapshot(),
+  player,
+  interaction,
+  panel,
+  streamer,
+  menu,
+  game,
+  input,
+};
