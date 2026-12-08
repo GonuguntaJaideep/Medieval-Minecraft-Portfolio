@@ -60,7 +60,7 @@ Also: load to first meshed frame 1.1 s (dev), 2.2 s (production, headed); JS hea
 ```
 cd "C:\path\to\Medieval-Minecraft-Portfolio"
 git fetch
-git checkout claude/project-thread-village   # this stage's branch (stacked on the slice branch)
+git checkout claude/project-thread-aj0xf4   # this stage branch (PR 2, stacked on the slice branch)
 git pull
 npm install        # no new packages, but harmless
 npm run dev        # open http://localhost:5173/ (hard refresh with Ctrl+F5)
